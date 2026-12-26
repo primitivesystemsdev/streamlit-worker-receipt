@@ -7,6 +7,9 @@ return and stops on a final state. The worker can finish with Streamlit closed.
 
 ## Use it in your app
 
+No job to check yet? [Run a sales forecast locally](#run-the-local-example).
+You can close Streamlit while it runs and [reopen the result](#reopen-in-a-new-terminal).
+
 Copy [worker_receipt.py](worker_receipt.py) and [LICENSE](LICENSE) into
 your app. Use Python 3.11+ with Streamlit `1.69.0` and its normal dependencies.
 There is no JavaScript build, external service or component package to install.
@@ -106,11 +109,15 @@ Revoking access can’t erase a result already sent to a browser.
 read-only with the saved revision. Everyone who can reach this app sees the
 same shop. Use the synthetic sample on a private machine with persistent disk.
 
+Clone this repository or choose **Code → Download ZIP** and extract it.
+Open a terminal in the folder with `stockroom.py` and `requirements.txt`.
+
 On macOS or Linux, use Bash or Zsh and Python 3.11+ with SQLite. In an active
 virtual environment, run `python3 -m pip install -r requirements.txt` if
 needed. Download [Stockroom weekly v0.2.0](https://github.com/primitivesystemsdev/examples/releases/tag/stockroom-weekly-v0.2.0)
-and put `stockroom-weekly.zip` beside these files. From this folder, start
-with two unused folder names.
+and put `stockroom-weekly.zip` beside these files. Start only if `sample`
+and `$HOME/weekly-watch` are unused. For an existing forecast,
+[reopen it instead](#reopen-in-a-new-terminal).
 
 ```sh
 python3 -ISB -c 'import hashlib
@@ -130,41 +137,76 @@ if actual != expected:
 ```
 
 Save the printed revision and folder. Stop on any error. Review the synthetic
-input and calculation in `first_worker/model.py`. Start the viewer in this shell.
+input and calculation in `first_worker/model.py`.
+
+### View the forecast
+
+Run this from `$HOME/weekly-watch`. In a new terminal,
+[restore the revision first](#reopen-in-a-new-terminal).
 
 ```sh
-show_weekly_receipt() {
-  python3 -m streamlit run stockroom.py --server.address 127.0.0.1 \
-    --server.headless true --browser.gatherUsageStats false \
-    --server.enableAgentApi false -- "$revision"
-}
-show_weekly_receipt
+python3 -m streamlit run stockroom.py --server.address 127.0.0.1 \
+  --server.headless true --browser.gatherUsageStats false \
+  --server.enableAgentApi false -- "$revision"
 ```
 
-Open the printed loopback URL on this machine. **Waiting for approval**
-means nothing is queued. Stop Streamlit with Ctrl+C. Only if you approve
-that exact input and code, run this once.
+Open the printed loopback URL on this machine. **Complete** shows a
+ten-week p90 of **484** units of simulated demand. Stop Streamlit with Ctrl+C.
+
+### Approve a new request
+
+**Waiting for approval** means the request is `ready` and nothing is queued.
+Only in this state, if you approve that exact input and code, run this once.
 
 ```sh
 python3 -EBS run_batch.py approve "$revision"
 ```
 
-Expect `pending`. Run the worker in the foreground, then reopen the viewer.
+### Run the worker
+
+After approval returns `pending`, run one worker in the foreground.
 
 ```sh
-python3 -EBS run_batch.py work "$revision" && show_weekly_receipt
+python3 -EBS run_batch.py work "$revision"
 ```
 
-Expect **Complete** and a p90 of **484** units of simulated demand.
+After `succeeded`, [view the forecast](#view-the-forecast) again.
 
-To see a live update instead, keep the viewer open. In another terminal,
-return to the saved folder and set `revision` to the exact value printed by
-`prepare`. Select **Check now** in the app after approval to start automatic
-checks. If the check time stalls while pending, reload the viewer.
+For a live update instead, leave the viewer open and
+[restore the revision](#reopen-in-a-new-terminal) in another terminal
+before approval. Select **Check now** in the app after approval to start
+automatic checks. Reload the viewer if the check time stalls.
 
-If a reply gets lost, wait for the process to stop. Return to the saved
-folder and run `python3 -EBS -m first_worker receipt`. Check the revision,
-then follow [the recovery steps](https://github.com/primitivesystemsdev/examples/blob/618c84e42421a7e0a8815bfcdedcc31ec0c1b388/python/first_worker/BATCH.md#if-a-reply-is-lost-or-a-command-fails)
+### Reopen in a new terminal
+
+Reactivate the same virtual environment. If you missed a reply, wait for
+the previous command to stop. Read the receipt to restore the revision.
+
+```sh
+cd "$HOME/weekly-watch" &&
+  receipt=$(python3 -EBS -m first_worker receipt) &&
+  revision=$(printf '%s\n' "$receipt" |
+    python3 -ISB -c 'import json, sys; print(json.load(sys.stdin)["revision"])') &&
+  printf '%s\n' "$receipt"
+```
+
+Stop if the ID differs from the one you saved. For `succeeded`, just
+[view the forecast](#view-the-forecast). For `ready`, review the input
+and code before deciding whether to [approve](#approve-a-new-request).
+
+**Still pending after the worker stopped?** It may have saved the answer
+before updating the receipt. Streamlit only reads the receipt. This check
+can record the saved answer without repeating the calculation.
+
+```sh
+python3 -EBS run_batch.py status "$revision"
+```
+
+For `succeeded`, reopen the viewer or select **Check now**. If still
+`pending` and no worker is running, [run one worker](#run-the-worker).
+
+For `unconfirmed`, a failed command or an unclear state, stop and
+follow [the recovery steps](https://github.com/primitivesystemsdev/examples/blob/618c84e42421a7e0a8815bfcdedcc31ec0c1b388/python/first_worker/BATCH.md#if-a-reply-is-lost-or-a-command-fails)
 in `BATCH.md`. Never prepare a replacement or approve again to recover a result.
 
 Run `python3 -m unittest -v test_worker_receipt` in the component source directory
