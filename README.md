@@ -11,9 +11,10 @@ Copy [worker_receipt.py](worker_receipt.py) and [LICENSE](LICENSE) into
 your app. Use Python 3.11+ with Streamlit `1.69.0` and its normal dependencies.
 There is no JavaScript build, external service or component package to install.
 
-Put the read and the control in the **same read-only fragment**. Supply your
-own `read_my_report` that checks the signed-in user's access and looks up a
-saved job on the server every time.
+Put the read and the control in the **same read-only fragment**. Have
+`read_my_report` check the signed-in user's access and fetch the saved job
+on every call. Return `None` if the job is missing or access has changed.
+If your worker saves to SQLite, [try this reader](#read-a-saved-report-from-sqlite).
 
 ```python
 import streamlit as st
@@ -22,6 +23,9 @@ from worker_receipt import worker_receipt
 @st.fragment
 def report():
     receipt = read_my_report()
+    if receipt is None:
+        st.info("This report is unavailable.")
+        return
     worker_receipt(receipt["state"], key="monthly-report")
     if receipt["state"] == "succeeded":
         st.write(receipt["result"])
@@ -32,8 +36,9 @@ report()
 Keep the control outside `st.form`, where Streamlit ignores trigger events.
 A check reruns the fragment. Outside a fragment, it reruns the entire app.
 Keep job submission and approval out of that path. The component receives
-a fixed label, timing and control settings. Anything you display separately,
-including the result, also goes to the browser. Authorize every read.
+your widget key, a fixed label, timing and control settings. Anything you
+display separately, including the result, also goes to the browser.
+Authorize every read.
 
 - `pending`, `queued`, `starting`, `running`, `retry_wait` and `cancel_requested`
   allow automatic and manual checks. Set `poll_seconds` to 1–3600 whole seconds,
@@ -45,6 +50,55 @@ including the result, also goes to the browser. Authorize every read.
 Import the module once. It registers `primitive_worker_receipt` with Streamlit v2.
 Give each instance a distinct, stable, non-sensitive key. Keep the job ID and
 owner on the server. When updating the copied file, restart Streamlit.
+
+### Read a saved report from SQLite
+
+Two shops can both have a report called `march`. When someone opens a fresh
+tab, use the signed-in shop and the original report ID to find the same row.
+Keep the mapping on the server so it survives a new session. The widget
+key identifies the control.
+
+Put this above `@st.fragment`. It assumes a table named `reports` with one
+row per `(owner_id, report_id)` and columns `state` and `result`. Replace
+the path and report ID with your own server-side values. Supply
+`authorized_shop_id(report_id)` from your app. It must check access on each
+call and return a unique, stable shop ID or `None`. Never take the shop ID
+from a query parameter.
+
+```python
+import sqlite3
+from contextlib import closing
+from pathlib import Path
+
+database = Path("/path/to/reports.sqlite")
+
+def read_my_report():
+    report_id = "march"
+    owner = authorized_shop_id(report_id)
+    if owner is None:
+        return None
+    uri = database.as_uri() + "?mode=ro"
+    try:
+        with closing(sqlite3.connect(uri, uri=True)) as db:
+            db.row_factory = sqlite3.Row
+            return db.execute(
+                "SELECT state, result FROM reports WHERE owner_id = ? AND report_id = ?",
+                (owner, report_id),
+            ).fetchone()
+    except sqlite3.Error:
+        # Log database errors privately in your app.
+        return None
+```
+
+Try two shops with the same report ID and different answers. Close the tab
+while one report is pending. Let your worker finish, then reopen the app
+as that shop. You should see **Complete** and its answer without submitting
+another job.
+
+Revoke access and reload. The fragment should show **This report is
+unavailable.** A missing row or unreadable database gives the same
+message. Check the original path, ID and access before trying another read.
+Revoking access can’t erase a result already sent to a browser.
 
 ## Run the local example
 
