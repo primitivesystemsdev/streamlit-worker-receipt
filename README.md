@@ -108,6 +108,8 @@ Revoking access can’t erase a result already sent to a browser.
 [stockroom.py](stockroom.py) reads a saved ten-week forecast. It opens SQLite
 read-only with the saved revision. Everyone who can reach this app sees the
 same shop. Use the synthetic sample on a private machine with persistent disk.
+The setup creates the worker files beside the viewer in `$HOME/weekly-watch`.
+Deploying this repository alone won't create a worker or a saved forecast.
 
 Clone this repository or choose **Code → Download ZIP** and extract it.
 Open a terminal in the folder with `stockroom.py` and `requirements.txt`.
@@ -150,8 +152,10 @@ python3 -m streamlit run stockroom.py --server.address 127.0.0.1 \
   --server.enableAgentApi false -- "$revision"
 ```
 
-Open the printed loopback URL on this machine. **Complete** shows a
-ten-week p90 of **484** units of simulated demand. Stop Streamlit with Ctrl+C.
+Open the printed loopback URL on this machine. On the first visit, expect
+**Waiting for approval**. Stop Streamlit with Ctrl+C to use the same terminal
+for approval and work. When you return after the worker finishes, **Complete**
+shows a ten-week p90 of **484** units of simulated demand.
 
 ### Approve a new request
 
