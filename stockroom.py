@@ -9,11 +9,12 @@ import streamlit as st
 
 from worker_receipt import worker_receipt
 
+guide = "https://github.com/primitivesystemsdev/streamlit-worker-receipt"
+
 st.title("Weekly sales forecast")
 st.caption("One sample shop. Everyone who can reach this app sees the same report.")
 
 if not all(Path(__file__).with_name(name).is_file() for name in ("forecasts.py", "inventory_api.py")):
-    guide = "https://github.com/primitivesystemsdev/streamlit-worker-receipt"
     st.info(
         "Open the viewer from the Stockroom folder on your private machine. "
         f"[Reopen a saved forecast]({guide}#reopen-in-a-new-terminal) or "
@@ -38,12 +39,28 @@ def show_forecast(revision: str) -> None:
         with closing(sqlite3.connect(database.as_uri() + "?mode=ro", uri=True)) as db:
             db.row_factory = sqlite3.Row
             # Stockroom's local batch always uses shop 1.
+            db.execute("BEGIN")
             receipt = current(db, 1, revision)
+            # The worker can stop between saving its answer and updating the receipt.
+            # Check for that answer in the same snapshot without reading its contents.
+            saved = receipt["state"] == "pending" and db.execute(
+                """SELECT 1 FROM forecasts f JOIN demo d
+                   ON d.run=f.run AND d.key=f.request_key AND d.stock=f.units
+                   WHERE f.owner=1 AND f.revision=? AND d.answer IS NOT NULL""",
+                (revision,),
+            ).fetchone() is not None
         worker_receipt(receipt["state"], key="weekly")
         if receipt["state"] == "ready":
             st.info(
                 "This viewer cannot approve work. After approval in the terminal, "
                 "select Check now."
+            )
+        elif saved:
+            st.info(
+                "The worker saved an answer. If it has stopped and the receipt is still "
+                f"pending, [restore the original revision]({guide}#reopen-in-a-new-terminal) "
+                'and run `python3 -EBS run_batch.py status "$revision"` in that folder. '
+                "This updates the receipt without repeating the calculation. Select Check now."
             )
         elif receipt["state"] == "unconfirmed":
             st.warning(
