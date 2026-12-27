@@ -198,9 +198,9 @@ Stop if the ID differs from the one you saved. For `succeeded`, just
 [view the forecast](#view-the-forecast). For `ready`, review the input
 and code before deciding whether to [approve](#approve-a-new-request).
 
-**Still pending after the worker stopped?** It may have saved the answer
-before updating the receipt. Streamlit only reads the receipt. This check
-can record the saved answer without repeating the calculation.
+**Still pending after the worker stopped?** Streamlit tells you if the worker
+saved an answer before updating the receipt. The viewer stays read-only.
+This command can record that answer without repeating the calculation.
 
 ```sh
 python3 -EBS run_batch.py status "$revision"
