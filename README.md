@@ -113,7 +113,15 @@ Use [app_report.py](app_report.py) instead of the SQL above. It calls
 showing only the invoice count from the sample calculation. Refreshing the
 fragment never submits a request or runs the calculation.
 
-For a fresh exercise, use the [wheel instructions](https://github.com/primitivesystemsdev/examples/blob/f2934035c4ac6e4c08ad9d0e071a54219b618c8d/python/first_worker/README.md#add-a-worker-to-an-existing-fastapi-app)
+**Try all five checks with Python and SQLite.** Download
+`streamlit-march.zip` and `SHA256SUMS` from the [March example](https://github.com/primitivesystemsdev/streamlit-worker-receipt/releases/tag/streamlit-march-v1)
+to a new private folder. Verify the checksum, extract the ZIP and run
+`python3 -EBS exercise.py` inside `streamlit-march/` with Python 3.11+
+and SQLite. Expect pending, two invoices, one invoice and two unavailable
+reports. See `START.md` to check the display in Streamlit or
+[rebuild from source](examples/march/).
+
+For the reader alone, use the [wheel instructions](https://github.com/primitivesystemsdev/examples/blob/f2934035c4ac6e4c08ad9d0e071a54219b618c8d/python/first_worker/README.md#add-a-worker-to-an-existing-fastapi-app)
 under **With the wheel** to generate `report_jobs/` in a private folder.
 Stop before the router tests. Put `app_report.py` beside that directory
 and run `python3 -EBS app_report.py` with Python 3.11+ and SQLite.
