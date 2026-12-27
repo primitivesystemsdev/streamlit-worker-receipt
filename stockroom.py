@@ -7,12 +7,19 @@ from pathlib import Path
 
 import streamlit as st
 
-from forecasts import current
-from inventory_api import Stopped
 from worker_receipt import worker_receipt
 
 st.title("Weekly sales forecast")
 st.caption("One sample shop. Everyone who can reach this app sees the same report.")
+
+if not all(Path(__file__).with_name(name).is_file() for name in ("forecasts.py", "inventory_api.py")):
+    guide = "https://github.com/primitivesystemsdev/streamlit-worker-receipt"
+    st.info(
+        "Open the viewer from the Stockroom folder on your private machine. "
+        f"[Reopen a saved forecast]({guide}#reopen-in-a-new-terminal) or "
+        f"[run the local example]({guide}#run-the-local-example)."
+    )
+    st.stop()
 
 if len(sys.argv) != 2:
     st.error("Start this app with the revision from run_batch.py prepare.")
@@ -21,6 +28,9 @@ if len(sys.argv) != 2:
 
 @st.fragment
 def show_forecast(revision: str) -> None:
+    from forecasts import current
+    from inventory_api import Stopped
+
     database = Path(__file__).resolve().with_name("calculation.sqlite")
     try:
         if database.is_symlink() or not database.is_file():

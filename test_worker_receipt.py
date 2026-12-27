@@ -9,6 +9,13 @@ from worker_receipt import worker_receipt
 
 
 class ReceiptTest(unittest.TestCase):
+    def test_viewer_in_fresh_checkout(self):
+        demo = AppTest.from_file("stockroom.py").run()
+        self.assertFalse(demo.exception)
+        self.assertIn("#reopen-in-a-new-terminal", demo.info[0].value)
+        self.assertIn("#run-the-local-example", demo.info[0].value)
+        self.assertFalse(demo.get("bidi_component"))
+
     def test_render_policy(self):
         demo = AppTest.from_string("""
 from worker_receipt import worker_receipt
