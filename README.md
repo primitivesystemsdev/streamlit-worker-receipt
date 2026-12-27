@@ -293,20 +293,29 @@ sample shop. A shared app needs its own access check and per-user reader.
 
 ### Reopen in a new terminal
 
-Reactivate the same virtual environment. If you missed a reply, wait for
-the previous command to stop. Read the receipt to restore the revision.
+Reactivate the same virtual environment and wait for the previous command
+to stop. Set `revision` to the value you saved during setup, for example
+`revision=YOUR_SAVED_REVISION`. Keep it if it’s already set. This check
+reads the receipt without replacing your revision.
 
 ```sh
 cd "$HOME/weekly-watch" &&
   receipt=$(python3 -EBS -m first_worker receipt) &&
-  revision=$(printf '%s\n' "$receipt" |
-    python3 -ISB -c 'import json, sys; print(json.load(sys.stdin)["revision"])') &&
-  printf '%s\n' "$receipt"
+  printf '%s\n' "$receipt" | python3 -ISB -c '
+import json, sys
+saved = json.load(sys.stdin)
+if not sys.argv[1] or saved["revision"] != sys.argv[1]:
+    raise SystemExit("Stop. Check the original folder and saved revision.")
+print(saved["state"])' "${revision:-}"
 ```
 
-Stop if the ID differs from the one you saved. For `succeeded`, just
-[view the forecast](#view-the-forecast). For `ready`, review the input
-and code before deciding whether to [approve](#approve-a-new-request).
+If the check fails, stop. Two different forecasts can both show 484.
+For `succeeded`, just [view the forecast](#view-the-forecast). For `ready`,
+review the input and code before deciding whether to [approve](#approve-a-new-request).
+
+**Lost the output of prepare?** If you haven’t tried to approve yet,
+verify the original folder and input first. Run `python3 -EBS -m first_worker receipt`
+there. Only for `ready`, save the printed revision and check it above.
 
 **Still pending after the worker stopped?** Streamlit tells you if the worker
 saved an answer before updating the receipt. The viewer stays read-only.
