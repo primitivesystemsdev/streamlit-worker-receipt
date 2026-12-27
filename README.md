@@ -18,7 +18,8 @@ There is no JavaScript build, external service or component package to install.
 Put the read and the control in the **same read-only fragment**. Have
 `read_my_report` check the signed-in user's access and fetch the saved job
 on every call. Return `None` if the job is missing or access has changed.
-If your worker saves to SQLite, [try this reader](#read-a-saved-report-from-sqlite).
+For SQLite, use [your own table](#read-a-saved-report-from-sqlite) or
+[the FastAPI worker’s saved receipt](#read-a-report-from-a-fastapi-worker).
 
 ```python
 import streamlit as st
@@ -103,6 +104,40 @@ Revoke access and reload. The fragment should show **This report is
 unavailable.** A missing row or unreadable database gives the same
 message. Check the original path, ID and access before trying another read.
 Revoking access can’t erase a result already sent to a browser.
+
+### Read a report from a FastAPI worker
+
+Already using Primitive’s `report_jobs` SQLite worker on the same machine?
+Use [app_report.py](app_report.py) instead of the SQL above. It calls
+`Jobs.read` and checks the calculation revision and input digest before
+showing only the invoice count from the sample calculation. Refreshing the
+fragment never submits a request or runs the calculation.
+
+For a fresh exercise, use the [wheel instructions](https://github.com/primitivesystemsdev/examples/blob/f2934035c4ac6e4c08ad9d0e071a54219b618c8d/python/first_worker/README.md#add-a-worker-to-an-existing-fastapi-app)
+under **With the wheel** to generate `report_jobs/` in a private folder.
+Stop before the router tests. Put `app_report.py` beside that directory
+and run `python3 -EBS app_report.py` with Python 3.11+ and SQLite.
+No FastAPI or Streamlit install is needed. Two shops use the ID `march`.
+The temporary worker finds that the first payment needs two invoices and
+the second needs one.
+
+In your app, keep the original package and queue. Replace
+`read_my_report` in [the fragment](#use-it-in-your-app) with this reader.
+Supply `authorized_report` from your app. On every call, check the signed-in
+user’s access and return that shop’s original owner ID and saved receipt
+(`id`, `revision`, `inputSha256`), or `None`. Keep both on the server.
+Set `database` to the server’s original absolute SQLite path.
+
+```python
+from app_report import read_report
+
+def read_my_report():
+    approved = authorized_report("march")
+    if approved is None:
+        return None
+    owner, receipt = approved
+    return read_report(database, owner, "march", receipt)
+```
 
 ### Keep the report visible between pages
 
