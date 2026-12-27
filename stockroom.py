@@ -1,5 +1,6 @@
 """Run in a private Stockroom batch folder, with the original revision."""
 
+import json
 import sqlite3
 import sys
 from contextlib import closing
@@ -27,6 +28,23 @@ if len(sys.argv) != 2:
     st.stop()
 
 
+def weekly_totals(result):
+    # Only the six forecast totals may reach the browser. Keep the saved precision.
+    fields = {"horizon", "trials", "meanHundredths", "p10", "p50", "p90"}
+    if not isinstance(result, dict) or result.keys() != fields:
+        raise ValueError
+    if any(type(n) is not int for n in result.values()):
+        raise ValueError
+    limit = result["horizon"] * 1_000_000
+    if not (
+        1 <= result["horizon"] <= 104 and 100 <= result["trials"] <= 20_000
+        and 0 <= result["p10"] <= result["p50"] <= result["p90"] <= limit
+        and 0 <= result["meanHundredths"] <= limit * 100
+    ):
+        raise ValueError
+    return json.dumps(result, sort_keys=True)
+
+
 @st.fragment
 def show_forecast(revision: str) -> None:
     from forecasts import current
@@ -49,6 +67,22 @@ def show_forecast(revision: str) -> None:
                    WHERE f.owner=1 AND f.revision=? AND d.answer IS NOT NULL""",
                 (revision,),
             ).fetchone() is not None
+            if receipt["state"] == "succeeded":
+                from first_worker.local import TARGET
+
+                # A partial restore can leave a completed receipt without
+                # the original worker answer. Require both before rendering.
+                match = db.execute(
+                    """SELECT 1 FROM forecasts f JOIN demo d
+                       ON d.run=f.run AND d.key=f.request_key AND d.stock=f.units
+                       WHERE f.owner=1 AND f.item=1 AND f.revision=? AND f.sent IS NOT NULL
+                         AND f.workspace=? AND f.project=? AND f.version=? AND d.answer=f.answer""",
+                    (revision, TARGET.workspace, TARGET.project, TARGET.version),
+                ).fetchone()
+                if not match:
+                    raise ValueError
+                result = receipt["result"]
+                totals = weekly_totals(result)
         worker_receipt(receipt["state"], key="weekly")
         if receipt["state"] == "ready":
             st.info(
@@ -67,9 +101,10 @@ def show_forecast(revision: str) -> None:
                 "Stop here. Check the original receipt and BATCH.md before proceeding."
             )
         elif receipt["state"] == "succeeded":
-            result = receipt["result"]
             st.metric(f"{result['horizon']}-week demand, p90", result["p90"])
-    except (OSError, sqlite3.Error, Stopped, ValueError, KeyError, TypeError):
+            st.caption("Saved totals. Divide meanHundredths by 100 for average demand.")
+            st.code(totals, language="json")
+    except (ImportError, OSError, sqlite3.Error, Stopped, ValueError, KeyError, TypeError, RecursionError):
         st.error("Check the original folder, saved revision and weekly batch.")
 
 
