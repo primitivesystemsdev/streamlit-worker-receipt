@@ -11,15 +11,22 @@ and write.
 
 ## Make a fresh copy
 
-Use Python 3.11+ with SQLite, Streamlit 1.69.0 and its dependencies. Download
+Use Python 3.11+ with SQLite, Streamlit 1.69.0 and its dependencies.
+[Download the app source](https://github.com/primitivesystemsdev/streamlit-worker-receipt/archive/refs/heads/main.zip)
+and unzip it, or use an existing checkout. Open a terminal in the folder
+containing `examples/save-report`. The worker comes separately. Download
 [streamlit-march.zip](https://github.com/primitivesystemsdev/streamlit-worker-receipt/releases/download/streamlit-march-v1/streamlit-march.zip)
-to Downloads. From the repository root in Bash or Zsh, copy the worker and
-component into a new private directory. Stop on any error.
+to Downloads. From the source folder in Bash or Zsh, check both parts first.
+Stop on any error.
 
 ```sh
 archive="$HOME/Downloads/streamlit-march.zip"
 python3 -ISB - "$archive" <<'PY'
 import hashlib, sys
+from pathlib import Path
+files = ("page.py", "saved_report.py", "check_save.py")
+if not all((Path("examples/save-report") / name).is_file() for name in files):
+    raise SystemExit("Open the app source folder containing examples/save-report.")
 with open(sys.argv[1], "rb") as f:
     if hashlib.file_digest(f, "sha256").hexdigest() != "5a3342cd3c95b5c109cc46b6ba22aefc0dbb3fe8b20a05cf7372b0986b3a6754":
         raise SystemExit("Check the March download.")
@@ -68,6 +75,9 @@ python3 -EBS saved_report.py work
 ```
 
 After `succeeded`, run the Streamlit command again. Expect
-**Complete** and, for the sample, `{"minimumInvoices": 2}`. For a missing
-database or changed input or calculation, restore the original files. Keep
-the folder intact. Use a fresh directory for a different report.
+**Complete** and, for the sample, `{"minimumInvoices": 2}`. Click
+**Download report** to keep the saved answer as `my-report.json`. This uses the result
+already on screen without rerunning the app or worker.
+
+For a missing database or changed input or calculation, restore the original
+files. Keep the folder intact. Use a fresh directory for a different report.

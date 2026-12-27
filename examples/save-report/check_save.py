@@ -19,6 +19,7 @@ def session():
 
 def check(app, label):
     assert not app.exception and not app.error and not app.button
+    assert len(app.download_button) == (1 if label == "Complete" else 0)
     control, = app.get("bidi_component")
     assert json.loads(control.proto.json)["label"] == label
 
@@ -38,6 +39,7 @@ def exercise(folder):
         app = session()
         app.button[0].click().run(timeout=10)
         assert app.error and not app.exception and not app.get("bidi_component")
+        assert not app.download_button
         before = jobs.path.read_bytes()
         check(app.run(timeout=10), "Pending")
         check(session(), "Pending")
@@ -45,12 +47,18 @@ def exercise(folder):
 
         report.work()
         before = jobs.path.read_bytes()
-        reopened = session()
+        with patch.object(st, "download_button", wraps=st.download_button) as download:
+            reopened = session()
+        download.assert_called_once_with(
+            "Download report", b'{"minimumInvoices":2}', file_name="my-report.json",
+            mime="application/json", on_click="ignore",
+        )
         check(reopened, "Complete")
         assert json.loads(reopened.json[0].value) == {"minimumInvoices": 2}
         with patch.object(report, "INPUT", {"payment": 125, "invoices": [125]}):
             changed = session()
-            assert changed.error and not changed.exception and not changed.json and not changed.button
+            assert changed.error and not changed.exception and not changed.json
+            assert not changed.button and not changed.download_button
         assert jobs.path.read_bytes() == before
         save.assert_called_once()
 

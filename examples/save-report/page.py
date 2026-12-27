@@ -5,7 +5,7 @@ import sqlite3
 import streamlit as st
 
 import saved_report as report
-from report_jobs.jobs import Conflict
+from report_jobs.jobs import Conflict, encode
 from worker_receipt import worker_receipt
 
 UNAVAILABLE = (
@@ -17,8 +17,11 @@ ERRORS = (OSError, RuntimeError, SyntaxError, ValueError, sqlite3.Error, Conflic
 
 @st.fragment
 def status():
+    data = None
     try:
         saved = report.read()
+        if saved is not None and saved["state"] == "succeeded":
+            data = encode(saved["result"]).encode("utf-8")
     except ERRORS:
         saved = None
     if saved is None:
@@ -27,8 +30,12 @@ def status():
     worker_receipt(saved["state"], key="my-status")
     if saved["state"] == "pending":
         st.info("If no worker is running, run `python3 -EBS saved_report.py work` once.")
-    else:
+    elif data is not None:
         st.json(saved["result"])
+        st.download_button(
+            "Download report", data, file_name="my-report.json",
+            mime="application/json", on_click="ignore",
+        )
 
 
 def page():
