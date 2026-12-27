@@ -6,27 +6,6 @@ import sys
 from contextlib import closing
 from pathlib import Path
 
-import streamlit as st
-
-from worker_receipt import worker_receipt
-
-guide = "https://github.com/primitivesystemsdev/streamlit-worker-receipt"
-
-st.title("Weekly sales forecast")
-st.caption("One sample shop. Everyone who can reach this app sees the same report.")
-
-if not all(Path(__file__).with_name(name).is_file() for name in ("forecasts.py", "inventory_api.py")):
-    st.info(
-        "Open the viewer from the Stockroom folder on your private machine. "
-        f"[Reopen a saved forecast]({guide}#reopen-in-a-new-terminal) or "
-        f"[run the local example]({guide}#run-the-local-example)."
-    )
-    st.stop()
-
-if len(sys.argv) != 2:
-    st.error("Start this app with the revision from run_batch.py prepare.")
-    st.stop()
-
 
 def weekly_totals(result):
     # Only the six forecast totals may reach the browser. Keep the saved precision.
@@ -42,13 +21,16 @@ def weekly_totals(result):
         and 0 <= result["meanHundredths"] <= limit * 100
     ):
         raise ValueError
-    return json.dumps(result, sort_keys=True)
+    return result
 
 
-@st.fragment
-def show_forecast(revision: str) -> None:
-    from forecasts import current
-    from inventory_api import Stopped
+def read_forecast(revision: str) -> dict | None:
+    """Read one private, single-shop batch. Only a verified success has totals."""
+    try:
+        from forecasts import current
+        from inventory_api import Stopped
+    except ImportError:
+        return None
 
     database = Path(__file__).resolve().with_name("calculation.sqlite")
     try:
@@ -81,15 +63,51 @@ def show_forecast(revision: str) -> None:
                 ).fetchone()
                 if not match:
                     raise ValueError
-                result = receipt["result"]
-                totals = weekly_totals(result)
+                return {"state": "succeeded", "result": weekly_totals(receipt["result"])}
+            if receipt["state"] == "pending":
+                return {"state": "pending", "saved": saved}
+            if receipt["state"] in ("ready", "unconfirmed", "failed", "cancelled", "timed_out"):
+                return {"state": receipt["state"]}
+    except (ImportError, OSError, sqlite3.Error, Stopped, ValueError, KeyError, TypeError, RecursionError):
+        return None
+    return None
+
+
+if __name__ == "__main__":
+    import streamlit as st
+
+    from worker_receipt import worker_receipt
+
+    guide = "https://github.com/primitivesystemsdev/streamlit-worker-receipt"
+
+    st.title("Weekly sales forecast")
+    st.caption("One sample shop. Everyone who can reach this app sees the same report.")
+
+    if not all(Path(__file__).with_name(name).is_file() for name in ("forecasts.py", "inventory_api.py")):
+        st.info(
+            "Open the viewer from the Stockroom folder on your private machine. "
+            f"[Reopen a saved forecast]({guide}#reopen-in-a-new-terminal) or "
+            f"[run the local example]({guide}#run-the-local-example)."
+        )
+        st.stop()
+
+    if len(sys.argv) != 2:
+        st.error("Start this app with the revision from run_batch.py prepare.")
+        st.stop()
+
+    @st.fragment
+    def show_forecast(revision: str) -> None:
+        receipt = read_forecast(revision)
+        if receipt is None:
+            st.error("Check the original folder, saved revision and weekly batch.")
+            return
         worker_receipt(receipt["state"], key="weekly")
         if receipt["state"] == "ready":
             st.info(
                 "This viewer cannot approve work. After approval in the terminal, "
                 "select Check now."
             )
-        elif saved:
+        elif receipt.get("saved"):
             st.info(
                 "The worker saved an answer. If it has stopped and the receipt is still "
                 f"pending, [restore the original revision]({guide}#reopen-in-a-new-terminal) "
@@ -101,11 +119,9 @@ def show_forecast(revision: str) -> None:
                 "Stop here. Check the original receipt and BATCH.md before proceeding."
             )
         elif receipt["state"] == "succeeded":
+            result = receipt["result"]
             st.metric(f"{result['horizon']}-week demand, p90", result["p90"])
             st.caption("Saved totals. Divide meanHundredths by 100 for average demand.")
-            st.code(totals, language="json")
-    except (ImportError, OSError, sqlite3.Error, Stopped, ValueError, KeyError, TypeError, RecursionError):
-        st.error("Check the original folder, saved revision and weekly batch.")
+            st.code(json.dumps(result, sort_keys=True), language="json")
 
-
-show_forecast(sys.argv[1])
+    show_forecast(sys.argv[1])

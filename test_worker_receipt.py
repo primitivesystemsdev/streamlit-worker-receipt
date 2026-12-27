@@ -1,6 +1,7 @@
 """Run with python -m unittest -v test_worker_receipt in a Streamlit environment."""
 
 import json
+import runpy
 import shutil
 import sqlite3
 import sys
@@ -53,10 +54,15 @@ class ReceiptTest(unittest.TestCase):
                     patch.object(sys, "argv", ["stockroom.py", "rev-1"]),
                 ):
                     demo = AppTest.from_file(str(script)).run()
+                    current.assert_called_with(ANY, 1, "rev-1")
+                    current.reset_mock()
+                    with patch.dict(sys.modules, {"streamlit": None, "worker_receipt": None}):
+                        saved = runpy.run_path(str(script))["read_forecast"]("rev-1")
 
                 self.assertFalse(demo.exception)
                 self.assertFalse(demo.error)
                 current.assert_called_with(ANY, 1, "rev-1")
+                self.assertEqual(saved, {"state": "pending", "saved": hinted})
                 self.assertEqual(len(demo.info), int(hinted))
                 if hinted:
                     self.assertIn("The worker saved an answer", demo.info[0].value)
@@ -106,11 +112,17 @@ class ReceiptTest(unittest.TestCase):
                     patch.object(sys, "argv", ["stockroom.py", "rev-1"]),
                 ):
                     demo = AppTest.from_file(str(script)).run()
+                    current.assert_called_with(ANY, 1, "rev-1")
+                    current.reset_mock()
+                    with patch.dict(sys.modules, {"streamlit": None, "worker_receipt": None}):
+                        saved = runpy.run_path(str(script))["read_forecast"]("rev-1")
 
                 self.assertEqual(database.read_bytes(), before)
                 self.assertFalse(demo.exception)
                 current.assert_called_with(ANY, 1, "rev-1")
                 labels = [json.loads(item.proto.json)["label"] for item in demo.get("bidi_component")]
+                expected = {"state": "succeeded", "result": result} if complete else None
+                self.assertEqual(saved, expected)
                 self.assertEqual("Complete" in labels, complete)
                 self.assertEqual([metric.value for metric in demo.metric], ["484"] if complete else [])
                 self.assertEqual([json.loads(code.value) for code in demo.code], [result] if complete else [])

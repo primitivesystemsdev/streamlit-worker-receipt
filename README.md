@@ -8,7 +8,8 @@ return and stops on a final state. The worker can finish with Streamlit closed.
 ## Use it in your app
 
 No job to check yet? [Run a sales forecast locally](#run-the-local-example).
-You can close Streamlit while it runs and [reopen the result](#reopen-in-a-new-terminal).
+You can close Streamlit while it runs, [reopen the result](#reopen-in-a-new-terminal)
+and [use it from Python](#use-the-forecast-in-your-own-code).
 
 Copy [worker_receipt.py](worker_receipt.py) and [LICENSE](LICENSE) into
 your app. Use Python 3.11+ with Streamlit `1.69.0` and its normal dependencies.
@@ -102,6 +103,24 @@ Revoke access and reload. The fragment should show **This report is
 unavailable.** A missing row or unreadable database gives the same
 message. Check the original path, ID and access before trying another read.
 Revoking access can’t erase a result already sent to a browser.
+
+### Keep the report visible between pages
+
+If your app already uses [`st.navigation`](https://docs.streamlit.io/develop/api-reference/navigation/st.navigation),
+put the fragment in your entrypoint. Move the single `report()` call into
+the sidebar before running the selected page. Keep your existing page list
+(`nav`) and access check.
+
+```python
+pg = st.navigation(nav)
+with st.sidebar:
+    report()
+pg.run()
+```
+
+Switch pages while the report is pending. A status check should update
+only the fragment. Reload the tab to check that your app can find the
+original report without relying on Session State.
 
 ## Run the local example
 
@@ -200,6 +219,34 @@ Compare all six fields. The viewer’s `meanHundredths` of 46294 is `mean`
 462.94 in the terminal. Changing the first week from 42 to 43 units
 also gives a p90 of 484, but the mean becomes 463.78. If anything differs,
 check the original CSV, settings and revision before using the result.
+
+### Use the forecast in your own code
+
+How far would 430 units on hand fall short of the sample’s p90?
+From `$HOME/weekly-watch` with the [original revision](#reopen-in-a-new-terminal),
+run this after **Complete**. It reads the same saved answer without starting
+Streamlit or running another simulation. If an earlier copy of `stockroom.py`
+lacks `read_forecast`, review and update just that viewer file. Keep the
+original batch and database.
+
+```sh
+python3 -EBS - "$revision" <<'PYTHON'
+import sys
+from stockroom import read_forecast
+
+report = read_forecast(sys.argv[1])
+if report is None or report["state"] != "succeeded":
+    raise SystemExit("Check the original receipt before using this forecast.")
+print(max(0, report["result"]["p90"] - 430))
+PYTHON
+```
+
+Expect **54**. To use this in a private Streamlit script in the same folder,
+replace `read_my_report()` in [the fragment above](#use-it-in-your-app) with
+`read_forecast(revision)` and import it as shown. Keep the original revision
+on the server. A pending report with `saved=True` still needs the
+[status check](#reopen-in-a-new-terminal). This reader is for the single
+sample shop. A shared app needs its own access check and per-user reader.
 
 ### Reopen in a new terminal
 
