@@ -1,0 +1,73 @@
+# Save a report from Streamlit
+
+Click **Save report**, close Streamlit and finish the calculation in a separate
+process. When you open the page again, it finds the same row in SQLite. The
+[page](page.py) only submits on a click. The status fragment only reads.
+
+This is for one person on a private machine with synthetic data. Anyone with
+access to the page can submit or see the report. Don't deploy it or share the
+folder. A shared app needs [authorization on every read](../../README.md#use-it-in-your-app)
+and write.
+
+## Make a fresh copy
+
+Use Python 3.11+ with SQLite, Streamlit 1.69.0 and its dependencies. Download
+[streamlit-march.zip](https://github.com/primitivesystemsdev/streamlit-worker-receipt/releases/download/streamlit-march-v1/streamlit-march.zip)
+to Downloads. From the repository root in Bash or Zsh, copy the worker and
+component into a new private directory. Stop on any error.
+
+```sh
+archive="$HOME/Downloads/streamlit-march.zip"
+python3 -ISB - "$archive" <<'PY'
+import hashlib, sys
+with open(sys.argv[1], "rb") as f:
+    if hashlib.file_digest(f, "sha256").hexdigest() != "5a3342cd3c95b5c109cc46b6ba22aefc0dbb3fe8b20a05cf7372b0986b3a6754":
+        raise SystemExit("Check the March download.")
+PY
+```
+
+Only after that succeeds, run
+
+```sh
+kit=$(mktemp -d "${TMPDIR:-/tmp}/report-kit.XXXXXXXX") &&
+  python3 -ISB -m zipfile -e "$archive" "$kit" &&
+  mkdir -m 700 "$HOME/my-report" &&
+  cp -R "$kit"/streamlit-march/{LICENSE,worker_receipt.py,report_jobs} \
+    examples/save-report/{page.py,saved_report.py,check_save.py} "$HOME/my-report/" &&
+  cd "$HOME/my-report"
+```
+
+Optional, before editing anything, run `python3 -EB check_save.py`. It drops
+the save reply and checks recovery in a fresh session using a temporary database.
+
+## Try your own function
+
+For the sample, keep the files as they are. For your own report, **before
+initializing**, put your reviewed, pure `calculate(payload)` in
+`report_jobs/calculation.py` and set `INPUT` in [saved_report.py](saved_report.py).
+Keep the logic in `calculation.py` and use only the standard library. The worker
+checks its source and the saved input before running. Both input and answer
+must be nonempty JSON objects up to 64 KiB. Both go to the browser. No secrets
+or side effects. An interrupted calculation can run again.
+
+Initialize once with `python3 -EBS saved_report.py init`. Open the page with
+
+```sh
+cd "$HOME/my-report" &&
+  python3 -EB -m streamlit run page.py --server.address 127.0.0.1 \
+    --server.headless true --browser.gatherUsageStats false --server.enableAgentApi false
+```
+
+Check the input, click **Save report** and look for **Pending**. If the reply
+gets lost, reload the page in the original folder first. A pending report
+might already be running. Once you know no worker is running, stop Streamlit
+with Ctrl+C and run one foreground worker from the same folder.
+
+```sh
+python3 -EBS saved_report.py work
+```
+
+After `succeeded`, run the Streamlit command again. Expect
+**Complete** and, for the sample, `{"minimumInvoices": 2}`. For a missing
+database or changed input or calculation, restore the original files. Keep
+the folder intact. Use a fresh directory for a different report.

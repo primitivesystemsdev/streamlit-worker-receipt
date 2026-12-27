@@ -7,6 +7,9 @@ return and stops on a final state. The worker can finish with Streamlit closed.
 
 ## Use it in your app
 
+Have a Python function that takes 90 seconds? [Save a report from a button](examples/save-report/)
+and reopen the answer after a rerun. The function runs in a separate process.
+
 No job to check yet? [Run a sales forecast locally](#run-the-local-example).
 You can close Streamlit while it runs, [reopen the result](#reopen-in-a-new-terminal)
 and [use it from Python](#use-the-forecast-in-your-own-code).
