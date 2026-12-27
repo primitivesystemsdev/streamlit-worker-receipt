@@ -181,6 +181,26 @@ For a live update instead, leave the viewer open and
 before approval. Select **Check now** in the app after approval to start
 automatic checks. Reload the viewer if the check time stalls.
 
+### Check the saved totals against the CSV
+
+After **Complete**, you can copy six numbers as JSON for a web app. The
+viewer checks the receipt against the worker’s saved answer before showing
+them. Keep the revision and database private. A result alone cannot tell
+you which input produced it.
+
+To check the sample independently, return to the directory where you
+extracted the ZIP. This runs the model on the CSV without creating a job.
+
+```sh
+(cd sample/stockroom-weekly &&
+  python3 -EBS -m stockroom stockroom/weeks.csv --horizon 10)
+```
+
+Compare all six fields. The viewer’s `meanHundredths` of 46294 is `mean`
+462.94 in the terminal. Changing the first week from 42 to 43 units
+also gives a p90 of 484, but the mean becomes 463.78. If anything differs,
+check the original CSV, settings and revision before using the result.
+
 ### Reopen in a new terminal
 
 Reactivate the same virtual environment. If you missed a reply, wait for
