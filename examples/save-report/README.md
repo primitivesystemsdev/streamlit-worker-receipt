@@ -127,8 +127,15 @@ cd "${report_dir:?}" &&
 
 Check the input, click **Save report** and look for **Pending**. If the reply
 gets lost, reload the page in the original folder first. A pending report
-might already be running. Once you know no worker is running, stop Streamlit
-with Ctrl+C and run one foreground worker from the same folder.
+might already be running. Once you know no worker is running, copy the
+`work-checked` command from **Pending** before stopping Streamlit with Ctrl+C.
+Set `report_dir` to the exact path you saved, then run the copied command once.
+It checks the folder, calculation and input against the open page before
+doing work. If you see **Different report**, stop and reopen the original
+folder. The check helps catch local mistakes. It grants no access.
+
+**Older page without `work-checked`?** Verify the saved path yourself.
+Only for that older copy, use the original worker command.
 
 ```sh
 python3 -EBS "${report_dir:?}/saved_report.py" work
