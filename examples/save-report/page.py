@@ -38,6 +38,10 @@ def status():
             + report.report_check(saved),
             language="bash",
         )
+        st.caption(
+            "Lost the worker reply? Replace `work-checked` with `status-checked` "
+            "in the same command to check the saved answer without starting work."
+        )
     elif data is not None:
         st.json(saved["result"])
         st.download_button(

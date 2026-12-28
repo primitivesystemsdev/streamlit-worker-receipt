@@ -117,6 +117,8 @@ Initialize the new report once.
 python3 -EBS "${report_dir:?}/saved_report.py" init
 ```
 
+### Open the report
+
 Open or reopen that report with
 
 ```sh
@@ -125,9 +127,10 @@ cd "${report_dir:?}" &&
     --server.headless true --browser.gatherUsageStats false --server.enableAgentApi false
 ```
 
-Check the input, click **Save report** and look for **Pending**. If the reply
-gets lost, reload the page in the original folder first. A pending report
-might already be running. Once you know no worker is running, copy the
+For a new report, check the input, click **Save report** and look for
+**Pending**. If the reply gets lost, reload the page in the original
+folder first. A pending report might already be running. Once you know no
+worker is running, copy the
 `work-checked` command from **Pending** before stopping Streamlit with Ctrl+C.
 Set `report_dir` to the exact path you saved, then run the copied command once.
 It checks the folder, calculation and input against the open page before
@@ -145,6 +148,21 @@ After `succeeded`, run the Streamlit command again. Expect
 **Complete** and, for the sample, `{"minimumInvoices": 2}`. Click
 **Download report** to keep the saved answer as `my-report.json`. This uses the result
 already on screen without rerunning the app or worker.
+
+### Check an existing report
+
+Return to the same private folder and set `report_dir` to its saved path.
+Skip setup, initialization and **Save report**. If you didn't keep the
+command from **Pending**, [open the original page](#open-the-report).
+Do the same for older copies that lack `status-checked`.
+
+**Lost the worker reply?** In the command you copied, replace only
+`work-checked` with `status-checked`. Keep the final code unchanged.
+This checks the original request without running the calculation or
+starting Streamlit. For the sample, expect
+`{"state": "succeeded", "result": {"minimumInvoices": 2}}`.
+For `pending`, check that the previous worker has stopped before using the
+original command again. On any error, stop and check the original page.
 
 For a missing database or changed input or calculation, restore the original
 files. Keep the folder intact. Use a fresh directory for a different report.

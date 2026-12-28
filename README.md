@@ -10,7 +10,11 @@ return and stops on a final state. The worker can finish with Streamlit closed.
 Have a Python function that takes 90 seconds? [Save a report from a button](examples/save-report/)
 and reopen the answer after a rerun. The function runs in a separate process.
 
-Working from the terminal? [Match one sample payment against up to 16 invoices](examples/save-report/README.md#which-invoices-match) with Python and SQLite. The check stops if two different sets tie for the fewest invoices.
+Already saved an invoice or sales report from the button?
+[Check the original answer](examples/save-report/README.md#check-an-existing-report)
+before starting another worker.
+
+Working from the terminal? [Match one sample payment against up to 16 invoices](examples/save-report/README.md#which-invoices-match) with Python and SQLite. This uses a temporary database and stops if two different sets tie for the fewest invoices.
 
 No job to check yet? [Run a sales forecast locally](#run-the-local-example).
 You can close Streamlit while it runs, [reopen the result](#reopen-in-a-new-terminal)
