@@ -11,7 +11,9 @@ and write.
 
 ## Make a fresh copy
 
-Use Python 3.11+ with SQLite, Streamlit 1.69.0 and its dependencies.
+Use Python 3.11+ with SQLite. You can [match invoices](#which-invoices-match)
+without installing Streamlit. For the page and AppTest, add Streamlit 1.69.0
+and its dependencies.
 [Download the app source](https://github.com/primitivesystemsdev/streamlit-worker-receipt/archive/refs/heads/main.zip)
 and unzip it, or use an existing checkout. Open a terminal in the folder
 containing `examples/save-report`. The worker comes separately. Download
@@ -52,6 +54,31 @@ path and skip setup and initialization when reopening an existing report.
 
 Optional, before editing anything, run `python3 -EB check_save.py`. It drops
 the save reply and checks recovery in a fresh session using a temporary database.
+
+## Which invoices match?
+
+Before editing the calculation, save this synthetic example as `invoices.json`
+in the new folder. Use made-up IDs and amounts only.
+
+```json
+{"payment":125,"invoices":{"A":60,"B":60,"C":5,"D":90}}
+```
+
+```sh
+cd "${report_dir:?}" && python3 -EBS check_save.py --match invoices.json
+```
+
+Expect `{"matchedInvoiceIds":["A","B","C"],"minimumInvoices":3}`.
+Both 60-cent invoices are needed. The worker saves just the count in a
+temporary database and leaves `report.sqlite` alone. The check tries
+combinations by size and prints IDs only for a unique minimum that agrees
+with the saved count. Change the payment to 65 and it stops because either
+60-cent invoice could work with C. No exact match gives an empty list
+and a null count.
+
+Try 1–16 distinct IDs (1–32 ASCII letters, digits, underscores or hyphens)
+and whole cents from 1 to 250,000 in a UTF-8 JSON file up to 4 KiB.
+This checks arithmetic only. It cannot tell which invoices someone paid.
 
 ## Try your own function
 
