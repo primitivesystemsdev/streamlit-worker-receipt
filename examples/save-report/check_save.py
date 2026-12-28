@@ -116,14 +116,35 @@ def exercise(folder, expected):
         assert not app.download_button
         before = jobs.path.read_bytes()
         check(app.run(timeout=10), "Pending")
-        check(session(), "Pending")
+        reopened = session()
+        check(reopened, "Pending")
+        command = reopened.code[0].value
+        prefix = 'python3 -EBS "${report_dir:?}/saved_report.py" work-checked '
+        assert command == app.code[0].value
+        assert command == prefix + report.report_check(report.read())
+        check_value = command.removeprefix(prefix)
         assert jobs.path.read_bytes() == before
 
-        report.work()
+        # Another exercise can have the same ID, input and calculation.
+        other_jobs = Jobs(folder / "other.sqlite")
+        other_jobs.init()
+        other_jobs.submit(report.OWNER, report.REPORT, report.INPUT)
+        other_before = other_jobs.path.read_bytes()
+        with patch.object(report, "jobs", other_jobs):
+            try:
+                report.work(check_value)
+            except SystemExit as error:
+                assert "Different report" in str(error)
+            else:
+                raise AssertionError("Ran the other report.")
+        assert other_jobs.path.read_bytes() == other_before
+
+        report.work(check_value)
         before = jobs.path.read_bytes()
         with patch.object(st, "download_button", wraps=st.download_button) as download:
             reopened = session()
         check(reopened, "Complete")
+        assert not reopened.code
         shown = json.loads(reopened.json[0].value)
         assert encode(shown) == expected, "Unexpected saved answer."
         download.assert_called_once_with(

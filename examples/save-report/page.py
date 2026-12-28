@@ -29,7 +29,15 @@ def status():
         return
     worker_receipt(saved["state"], key="my-status")
     if saved["state"] == "pending":
-        st.info("If no worker is running, run `python3 -EBS saved_report.py work` once.")
+        st.info(
+            "If no worker is running, set `report_dir` to the original folder "
+            "in Bash or Zsh and run this once."
+        )
+        st.code(
+            'python3 -EBS "${report_dir:?}/saved_report.py" work-checked '
+            + report.report_check(saved),
+            language="bash",
+        )
     elif data is not None:
         st.json(saved["result"])
         st.download_button(

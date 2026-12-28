@@ -1,4 +1,4 @@
-"""One private, single-user report. Only the work command runs calculate()."""
+"""One private, single-user report. Only work and work-checked run calculate()."""
 
 import hashlib
 import sys
@@ -25,10 +25,21 @@ def read():
     return saved
 
 
-def work():
+def report_check(saved):
+    """Catch a terminal pointing at a different local exercise."""
+    identity = {
+        "database": str(jobs.path), "owner": OWNER, "report": saved["id"],
+        "revision": saved["revision"], "input": saved["inputSha256"],
+    }
+    return hashlib.sha256(encode(identity).encode()).hexdigest()
+
+
+def work(expected=None):
     saved = read()
     if saved is None:
         raise SystemExit("Save the report in Streamlit first.")
+    if expected is not None and expected != report_check(saved):
+        raise SystemExit("Different report. Check the original folder and reopen the page.")
     if saved["state"] == "pending":
         jobs.work_request(OWNER, REPORT)
         saved = read()
@@ -42,5 +53,7 @@ if __name__ == "__main__":
         jobs.init()
     elif sys.argv[1:] == ["work"]:
         work()
+    elif len(sys.argv) == 3 and sys.argv[1] == "work-checked":
+        work(sys.argv[2])
     else:
-        raise SystemExit("Use init once in a new folder, or work after saving.")
+        raise SystemExit("Use init once in a new folder, or copy the command from Pending.")
