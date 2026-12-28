@@ -33,16 +33,22 @@ with open(sys.argv[1], "rb") as f:
 PY
 ```
 
-Only after that succeeds, run
+After the checks pass, choose a **new** folder. If you already tried the sample,
+keep it intact and change just the first line below to, for example,
+`report_dir="$HOME/march-sales"`. Run the block from the source folder.
 
 ```sh
+report_dir="$HOME/my-report"
 kit=$(mktemp -d "${TMPDIR:-/tmp}/report-kit.XXXXXXXX") &&
   python3 -ISB -m zipfile -e "$archive" "$kit" &&
-  mkdir -m 700 "$HOME/my-report" &&
+  mkdir -m 700 "${report_dir:?}" &&
   cp -R "$kit"/streamlit-march/{LICENSE,worker_receipt.py,report_jobs} \
-    examples/save-report/{page.py,saved_report.py,check_save.py} "$HOME/my-report/" &&
-  cd "$HOME/my-report"
+    examples/save-report/{page.py,saved_report.py,check_save.py} "$report_dir/" &&
+  cd "$report_dir" && pwd -P
 ```
+
+Keep the printed path. In a new terminal, set `report_dir` to that exact
+path and skip setup and initialization when reopening an existing report.
 
 Optional, before editing anything, run `python3 -EB check_save.py`. It drops
 the save reply and checks recovery in a fresh session using a temporary database.
@@ -57,10 +63,16 @@ checks its source and the saved input before running. Both input and answer
 must be nonempty JSON objects up to 64 KiB. Both go to the browser. No secrets
 or side effects. An interrupted calculation can run again.
 
-Initialize once with `python3 -EBS saved_report.py init`. Open the page with
+Initialize the new report once.
 
 ```sh
-cd "$HOME/my-report" &&
+python3 -EBS "${report_dir:?}/saved_report.py" init
+```
+
+Open or reopen that report with
+
+```sh
+cd "${report_dir:?}" &&
   python3 -EB -m streamlit run page.py --server.address 127.0.0.1 \
     --server.headless true --browser.gatherUsageStats false --server.enableAgentApi false
 ```
@@ -71,7 +83,7 @@ might already be running. Once you know no worker is running, stop Streamlit
 with Ctrl+C and run one foreground worker from the same folder.
 
 ```sh
-python3 -EBS saved_report.py work
+python3 -EBS "${report_dir:?}/saved_report.py" work
 ```
 
 After `succeeded`, run the Streamlit command again. Expect
