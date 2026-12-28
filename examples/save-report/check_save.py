@@ -123,6 +123,7 @@ def exercise(folder, expected):
         assert command == app.code[0].value
         assert command == prefix + report.report_check(report.read())
         check_value = command.removeprefix(prefix)
+        assert report.status(check_value) == {"state": "pending"}
         assert jobs.path.read_bytes() == before
 
         # Another exercise can have the same ID, input and calculation.
@@ -131,12 +132,13 @@ def exercise(folder, expected):
         other_jobs.submit(report.OWNER, report.REPORT, report.INPUT)
         other_before = other_jobs.path.read_bytes()
         with patch.object(report, "jobs", other_jobs):
-            try:
-                report.work(check_value)
-            except SystemExit as error:
-                assert "Different report" in str(error)
-            else:
-                raise AssertionError("Ran the other report.")
+            for action in (report.status, report.work):
+                try:
+                    action(check_value)
+                except SystemExit as error:
+                    assert "Different report" in str(error)
+                else:
+                    raise AssertionError("Accepted the other report.")
         assert other_jobs.path.read_bytes() == other_before
 
         report.work(check_value)
@@ -147,6 +149,7 @@ def exercise(folder, expected):
         assert not reopened.code
         shown = json.loads(reopened.json[0].value)
         assert encode(shown) == expected, "Unexpected saved answer."
+        assert report.status(check_value) == {"state": "succeeded", "result": shown}
         download.assert_called_once_with(
             "Download report", expected.encode("utf-8"), file_name="my-report.json",
             mime="application/json", on_click="ignore",
