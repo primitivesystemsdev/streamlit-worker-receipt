@@ -44,9 +44,10 @@ export default function ({parentElement: root, data, setTriggerValue}) {
   root[dispose]?.();
   const doc = root.ownerDocument;
   const button = root.querySelector("button");
-  const stamp = new Date(data.checked).toLocaleTimeString();
+  const detail = root.querySelector("small");
+  const stamp = "Checked " + new Date(data.checked).toLocaleTimeString();
   root.querySelector("strong").textContent = data.label;
-  root.querySelector("small").textContent = "Checked " + stamp +
+  detail.textContent = stamp +
     (data.delay ? " · Every " + data.delay + "s while visible" : "");
   button.hidden = !data.manual;
   button.disabled = false;
@@ -56,10 +57,17 @@ export default function ({parentElement: root, data, setTriggerValue}) {
   let sent = false;
   function refresh() {
     if (sent || doc.hidden) return;
-    // Wait for a new server reading before scheduling any more work.
+    // Only a new render can restart polling. Allow a manual check if it never arrives.
     sent = true;
     clearTimeout(timer);
+    doc.removeEventListener("visibilitychange", visibility);
     button.disabled = true;
+    detail.textContent = stamp + " · Checking…";
+    timer = setTimeout(() => {
+      sent = false;
+      button.disabled = false;
+      detail.textContent = stamp + " · No update yet. Check again.";
+    }, 30_000);
     setTriggerValue("check", true);
   }
   function visibility() {

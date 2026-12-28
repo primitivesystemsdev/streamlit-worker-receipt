@@ -14,7 +14,7 @@ COMPONENT = {
     "LICENSE": "6c6840c754b5c4761f075ec47b8578668fd07f85833f5f655e8849c0b0fcb984",
     "app_report.py": "bb5fd6f48ac43a0c73dfb7a2a7780245198b6a79d7f7fddedd6eb714d5236f69",
     "requirements.txt": "e76194ac650dfd27cb7d7a8b7919a0328af157dc8816a39e50c842a5a65336a0",
-    "worker_receipt.py": "250f3fd91055d7d1bb25651dbcb0cef750f0f19b2fb53c4df2527947115c47d9",
+    "worker_receipt.py": "749f5cf5dd1dc87d404fc0c471d40a544399a3e2533927944917e6174784862a",
 }
 KIT = {
     "START.md": "ac4fe2e35b1decbb0d67de9e13835be7094f882c4322c8ee89f9e10779d1c06f",

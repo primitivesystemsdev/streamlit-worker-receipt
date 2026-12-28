@@ -47,6 +47,11 @@ def report():
 report()
 ```
 
+If a check gets no update for 30 seconds, **Check now** becomes available
+again. Reconnect if needed, then check the same report. Automatic checks
+resume only when a fresh reading arrives. A delayed check says nothing
+about whether the worker finished.
+
 Keep the control outside `st.form`, where Streamlit ignores trigger events.
 A check reruns the fragment. Outside a fragment, it reruns the entire app.
 Keep job submission and approval out of that path. The component receives
