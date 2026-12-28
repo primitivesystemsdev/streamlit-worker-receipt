@@ -1,5 +1,6 @@
-"""Exercise the unmodified example with AppTest and a disposable database."""
+"""Check a local calculation with Streamlit AppTest and a disposable database."""
 
+import argparse
 import json
 import sqlite3
 from pathlib import Path
@@ -10,7 +11,7 @@ import streamlit as st
 from streamlit.testing.v1 import AppTest
 
 import saved_report as report
-from report_jobs.jobs import Jobs
+from report_jobs.jobs import Jobs, encode
 
 
 def session():
@@ -24,7 +25,7 @@ def check(app, label):
     assert json.loads(control.proto.json)["label"] == label
 
 
-def exercise(folder):
+def exercise(folder, expected):
     jobs = Jobs(folder / "test.sqlite")
     jobs.init()
 
@@ -49,13 +50,17 @@ def exercise(folder):
         before = jobs.path.read_bytes()
         with patch.object(st, "download_button", wraps=st.download_button) as download:
             reopened = session()
+        check(reopened, "Complete")
+        shown = json.loads(reopened.json[0].value)
+        assert encode(shown) == expected, "Unexpected saved answer."
         download.assert_called_once_with(
-            "Download report", b'{"minimumInvoices":2}', file_name="my-report.json",
+            "Download report", expected.encode("utf-8"), file_name="my-report.json",
             mime="application/json", on_click="ignore",
         )
-        check(reopened, "Complete")
-        assert json.loads(reopened.json[0].value) == {"minimumInvoices": 2}
-        with patch.object(report, "INPUT", {"payment": 125, "invoices": [125]}):
+        other = {"changed": True}
+        if report.INPUT == other:
+            other["changed"] = False
+        with patch.object(report, "INPUT", other):
             changed = session()
             assert changed.error and not changed.exception and not changed.json
             assert not changed.button and not changed.download_button
@@ -66,7 +71,18 @@ def exercise(folder):
 if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Run without -O so the checks execute.")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--expect", type=Path, help="Expected result as a JSON file (default: sample invoices)"
+    )
+    args = parser.parse_args()
+    expected = '{"minimumInvoices":2}'
+    if args.expect is not None:
+        try:
+            expected = encode(json.loads(args.expect.read_text(encoding="utf-8")))
+        except (OSError, ValueError, RecursionError):
+            parser.error("Expected a file with a nonempty JSON object up to 64 KiB.")
     st.config.set_option("browser.gatherUsageStats", False)
     with TemporaryDirectory() as temp:
-        exercise(Path(temp).resolve())
+        exercise(Path(temp).resolve(), expected)
     print("One save, lost reply, recovered pending and complete. Changed input blocked.")

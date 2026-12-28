@@ -63,6 +63,27 @@ checks its source and the saved input before running. Both input and answer
 must be nonempty JSON objects up to 64 KiB. Both go to the browser. No secrets
 or side effects. An interrupted calculation can run again.
 
+To test your calculation without a browser, use synthetic input and save the
+expected answer as `expected.json` beside `saved_report.py`. For a sales total,
+set `INPUT = {"rows": [5, 9]}`, put `{"sales": 14}` in `expected.json` and
+replace the contents of `report_jobs/calculation.py` with
+
+```python
+def calculate(payload):
+    return {"sales": sum(payload["rows"])}
+```
+
+Run the check before initializing the report.
+
+```sh
+cd "${report_dir:?}" && python3 -EB check_save.py --expect expected.json
+```
+
+Streamlit AppTest simulates a lost save reply, runs your function with `INPUT`
+and reopens the page. It checks the displayed answer and the download against
+your file. Expect **Changed input blocked.** This optional test uses a temporary
+SQLite database and leaves your report database alone.
+
 Initialize the new report once.
 
 ```sh
