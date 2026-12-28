@@ -1,20 +1,88 @@
-"""Check a local calculation with Streamlit AppTest and a disposable database."""
+"""Check a local report with Streamlit AppTest or match invoices with Python alone."""
 
 import argparse
 import json
+import re
 import sqlite3
+from itertools import combinations
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-import streamlit as st
-from streamlit.testing.v1 import AppTest
-
-import saved_report as report
 from report_jobs.jobs import Jobs, encode
+
+# March kit's original report_jobs/calculation.py. Skip edited app code.
+MARCH = "c30f883cd0d825adebbfa73f635be3e89ac3d5fa3bfb42c727e70d6f8bd30407"
+
+
+def unique_keys(pairs):
+    value = dict(pairs)
+    if len(value) != len(pairs):
+        raise SystemExit("Use each field and invoice ID only once.")
+    return value
+
+
+def read_fixture(path):
+    try:
+        if not path.is_file():
+            raise ValueError
+        with path.open("rb") as file:
+            data = file.read(4097)
+        if len(data) > 4096:
+            raise ValueError
+        fixture = json.loads(data.decode(), object_pairs_hook=unique_keys)
+    except (OSError, ValueError, RecursionError):
+        raise SystemExit("Use a UTF-8 JSON file up to 4 KiB.") from None
+    if type(fixture) is not dict or fixture.keys() != {"payment", "invoices"}:
+        raise SystemExit("Supply only payment and invoices.")
+    payment, invoices = fixture["payment"], fixture["invoices"]
+    if type(invoices) is not dict or not 1 <= len(invoices) <= 16:
+        raise SystemExit("Supply an object with 1 to 16 synthetic invoice IDs.")
+    if any(not re.fullmatch(r"[A-Za-z0-9_-]{1,32}", key) for key in invoices):
+        raise SystemExit("Use short synthetic IDs with letters, digits, _ or -.")
+    if any(type(n) is not int or not 1 <= n <= 250_000 for n in [payment, *invoices.values()]):
+        raise SystemExit("Use whole cents from 1 to 250000.")
+    return payment, invoices
+
+
+def minimum_ids(payment, invoices):
+    # Check the count independently, keeping invoices with equal amounts distinct.
+    for size in range(1, len(invoices) + 1):
+        matches = (
+            group for group in combinations(invoices, size)
+            if sum(invoices[key] for key in group) == payment
+        )
+        ids = next(matches, None)
+        if ids is not None:
+            if next(matches, None) is not None:
+                raise SystemExit("Multiple minimum matches. No IDs selected.")
+            return list(ids)
+    return []
+
+
+def match(path):
+    payment, invoices = read_fixture(path)
+    with TemporaryDirectory() as temp:
+        jobs = Jobs(Path(temp).resolve() / "test.sqlite")
+        if jobs.revision != MARCH:
+            raise SystemExit("Use a fresh copy of the March invoice calculation.")
+        jobs.init()
+        batch = {"payment": payment, "invoices": list(invoices.values())}
+        pending = jobs.submit(1, "match", batch)
+        jobs.work_request(1, "match")
+        saved = jobs.read(1, "match")
+
+    ids = minimum_ids(payment, invoices)
+    count = len(ids) or None
+    expected = {**pending, "state": "succeeded", "result": {"minimumInvoices": count}}
+    if saved is None or encode(saved) != encode(expected):
+        raise SystemExit("Saved answer did not match the fixture.")
+    return {"minimumInvoices": count, "matchedInvoiceIds": ids}
 
 
 def session():
+    from streamlit.testing.v1 import AppTest
+
     return AppTest.from_file(str(Path(__file__).with_name("page.py"))).run(timeout=10)
 
 
@@ -26,6 +94,11 @@ def check(app, label):
 
 
 def exercise(folder, expected):
+    import streamlit as st
+
+    import saved_report as report
+
+    st.config.set_option("browser.gatherUsageStats", False)
     jobs = Jobs(folder / "test.sqlite")
     jobs.init()
 
@@ -72,17 +145,23 @@ if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Run without -O so the checks execute.")
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--match", type=Path, help="Check a synthetic invoice fixture without Streamlit"
+    )
+    mode.add_argument(
         "--expect", type=Path, help="Expected result as a JSON file (default: sample invoices)"
     )
     args = parser.parse_args()
+    if args.match is not None:
+        print(encode(match(args.match)))
+        raise SystemExit
     expected = '{"minimumInvoices":2}'
     if args.expect is not None:
         try:
             expected = encode(json.loads(args.expect.read_text(encoding="utf-8")))
         except (OSError, ValueError, RecursionError):
             parser.error("Expected a file with a nonempty JSON object up to 64 KiB.")
-    st.config.set_option("browser.gatherUsageStats", False)
     with TemporaryDirectory() as temp:
         exercise(Path(temp).resolve(), expected)
     print("One save, lost reply, recovered pending and complete. Changed input blocked.")
