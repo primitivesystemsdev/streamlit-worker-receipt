@@ -16,7 +16,8 @@ without installing Streamlit. For the page and AppTest, add Streamlit 1.69.0
 and its dependencies.
 [Download the app source](https://github.com/primitivesystemsdev/streamlit-worker-receipt/archive/refs/heads/main.zip)
 and unzip it, or use an existing checkout. Open a terminal in the folder
-containing `examples/save-report`. The worker comes separately. Download
+containing `examples/save-report`. Use the status control from that source.
+The worker comes separately. Download
 [streamlit-march.zip](https://github.com/primitivesystemsdev/streamlit-worker-receipt/releases/download/streamlit-march-v1/streamlit-march.zip)
 to Downloads. From the source folder in Bash or Zsh, check both parts first.
 Stop on any error.
@@ -27,7 +28,9 @@ python3 -ISB - "$archive" <<'PY'
 import hashlib, sys
 from pathlib import Path
 files = ("page.py", "saved_report.py", "check_save.py")
-if not all((Path("examples/save-report") / name).is_file() for name in files):
+if not Path("worker_receipt.py").is_file() or not all(
+    (Path("examples/save-report") / name).is_file() for name in files
+):
     raise SystemExit("Open the app source folder containing examples/save-report.")
 with open(sys.argv[1], "rb") as f:
     if hashlib.file_digest(f, "sha256").hexdigest() != "5a3342cd3c95b5c109cc46b6ba22aefc0dbb3fe8b20a05cf7372b0986b3a6754":
@@ -44,7 +47,7 @@ report_dir="$HOME/my-report"
 kit=$(mktemp -d "${TMPDIR:-/tmp}/report-kit.XXXXXXXX") &&
   python3 -ISB -m zipfile -e "$archive" "$kit" &&
   mkdir -m 700 "${report_dir:?}" &&
-  cp -R "$kit"/streamlit-march/{LICENSE,worker_receipt.py,report_jobs} \
+  cp -R "$kit"/streamlit-march/{LICENSE,report_jobs} worker_receipt.py \
     examples/save-report/{page.py,saved_report.py,check_save.py} "$report_dir/" &&
   cd "$report_dir" && pwd -P
 ```

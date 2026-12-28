@@ -8,7 +8,9 @@ Streamlit.
 ## Build from source
 
 Use Python 3.11+ with SQLite, Bash or Zsh and a clean checkout of this
-repository. Download the [worker wheel](https://github.com/primitivesystemsdev/examples/releases/download/python-worker-fbc17a67/primitive_fastapi_forecast_demo-0.0.5-py3-none-any.whl)
+repository. To reproduce the published March ZIP with the earlier status
+control, use the [v1 source](https://github.com/primitivesystemsdev/streamlit-worker-receipt/tree/9d150e5a9e7921a7ffe421722851a2bed62a4af2).
+Download the [worker wheel](https://github.com/primitivesystemsdev/examples/releases/download/python-worker-fbc17a67/primitive_fastapi_forecast_demo-0.0.5-py3-none-any.whl)
 to a private directory. Review [the builder](build.py) and
 [the worker](https://github.com/primitivesystemsdev/examples/tree/fbc17a674e4bcd4b91c9e3557eeb8e1e9454e32c/python/first_worker/app_jobs).
 The builder checks the wheel and source digests before copying files.
