@@ -111,6 +111,7 @@ def exercise(folder, expected):
         patch.object(jobs, "submit", side_effect=lost_reply) as save,
     ):
         app = session()
+        before_click = app.code[0].value
         app.button[0].click().run(timeout=10)
         assert app.error and not app.exception and not app.get("bidi_component")
         assert not app.download_button
@@ -122,6 +123,7 @@ def exercise(folder, expected):
         prefix = 'python3 -EBS "${report_dir:?}/saved_report.py" work-checked '
         assert command == app.code[0].value
         assert command == prefix + report.report_check(report.read())
+        assert before_click == command.replace(" work-checked ", " wait-checked ")
         check_value = command.removeprefix(prefix)
         assert report.status(check_value) == {"state": "pending"}
         assert jobs.path.read_bytes() == before
@@ -132,7 +134,7 @@ def exercise(folder, expected):
         other_jobs.submit(report.OWNER, report.REPORT, report.INPUT)
         other_before = other_jobs.path.read_bytes()
         with patch.object(report, "jobs", other_jobs):
-            for action in (report.status, report.work):
+            for action in (report.status, report.work, report.wait_for_save):
                 try:
                     action(check_value)
                 except SystemExit as error:

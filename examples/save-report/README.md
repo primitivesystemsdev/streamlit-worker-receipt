@@ -130,8 +130,20 @@ cd "${report_dir:?}" &&
     --server.headless true --browser.gatherUsageStats false --server.enableAgentApi false
 ```
 
-For a new report, check the input, click **Save report** and look for
-**Pending**. If the reply gets lost, reload the page in the original
+**Want the calculation to start on one click?** For a fresh report, check
+the input and expand **Start the worker before clicking Save report**.
+In a second terminal set `report_dir` to the original path and run the
+`wait-checked` command shown. Wait for the prompt, then click **Save report**
+within 60 seconds. You can close Streamlit after the save. Leave that terminal
+open until it prints `succeeded` and exits. Reopen the page to download the answer.
+
+Use one worker at a time. The 60-second window applies only to pickup.
+The calculation can take longer. If the wait expires or you lose a reply, reload
+the original page first. If it still shows **Pending**, wait until the worker
+has stopped before using the command shown there. An interrupted task can run again.
+
+**Prefer to start the worker later?** Check the input, click **Save report**
+and look for **Pending**. If the reply gets lost, reload the page in the original
 folder first. A pending report might already be running. Once you know no
 worker is running, copy the
 `work-checked` command from **Pending** before stopping Streamlit with Ctrl+C.

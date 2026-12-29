@@ -1,4 +1,4 @@
-"""python3 -ISB examples/march/build.py WORKER_WHEEL NEW_OUTPUT_DIRECTORY"""
+"""python3 -ISB examples/march/build.py WORKER_WHEEL NEW_OUTPUT_DIRECTORY [--save-report]"""
 
 import hashlib
 import io
@@ -21,6 +21,12 @@ KIT = {
     "exercise.py": "296976c7d609edb2bd391a4b03e9bd96fbb60d7d4b2f9c5bf2c6ce6e4d72e960",
     "view.py": "4d7758fccc5da3edd6bce323c8e2550b05fe32e20ab7edb455ffe5ab00693e3e",
 }
+SAVE_REPORT = {
+    "START.md": "94a80daab9c60ca004ba32afce928d60aae7c59ddb82ce9e009b9db4de761cd5",
+    "check_save.py": "801a087ee0a5b02177429b272d964f654f24bd43be869eb53603d3207cc2bd7d",
+    "page.py": "6f9afc564c46fe36b1e027d2eaaf2a973112e35f4348f258251cf762ed9767a8",
+    "saved_report.py": "1cac8fd10a1239713eab807430b84d7b3dcd76e222e561e7af6528cab7eb8477",
+}
 WHEEL = "b98ca667c48d3000dc0000b0ea98b3fd9a1c6f4d82e5fd43765f811a21327ea4"
 
 
@@ -41,35 +47,50 @@ def sums(files):
                    for name, data in sorted(files.items())).encode()
 
 
-def build(wheel, output):
+def source_files(save_report):
     kit = Path(__file__).absolute().parent
     source = kit.parents[1]
+    if save_report:
+        files = {name: read(source / name, COMPONENT[name])
+                 for name in ("LICENSE", "requirements.txt", "worker_receipt.py")}
+        report = source / "examples" / "save-report"
+        files.update({name: read(report / name, sha) for name, sha in SAVE_REPORT.items()})
+        return files
     files = {name: read(source / name, sha) for name, sha in COMPONENT.items()}
     files.update({name: read(kit / name, sha) for name, sha in KIT.items()})
     # The kit puts the reader, component and license beside START.md.
     files["START.md"] = files["START.md"].replace(b"](../../", b"](")
+    return files
+
+
+def build(wheel, output, *, save_report=False):
+    files = source_files(save_report)
     with zipfile.ZipFile(io.BytesIO(read(wheel, WHEEL))) as archive:
         for name in ("__init__.py", "jobs.py", "calculation.py"):
             files[f"report_jobs/{name}"] = archive.read("first_worker/app_jobs/" + name)
         files["report_jobs/LICENSE"] = archive.read(
             "primitive_fastapi_forecast_demo-0.0.5.dist-info/licenses/LICENSE"
         )
+    pack(files, output, "streamlit-save-report" if save_report else ROOT)
+
+
+def pack(files, output, root):
     files["SHA256SUMS"] = sums(files)
     if sum(map(len, files.values())) >= LIMIT:
         raise ValueError("Kit exceeds size limit")
     output.mkdir(mode=0o700)
-    target = output / f"{ROOT}.zip"
+    target = output / f"{root}.zip"
     with zipfile.ZipFile(target, "x", compression=zipfile.ZIP_STORED, allowZip64=False) as z:
         for name, data in sorted(files.items()):
-            info = zipfile.ZipInfo(f"{ROOT}/{name}", date_time=(2020, 1, 1, 0, 0, 0))
+            info = zipfile.ZipInfo(f"{root}/{name}", date_time=(2020, 1, 1, 0, 0, 0))
             info.create_system = 3
             info.external_attr = (stat.S_IFREG | 0o644) << 16
             z.writestr(info, data)
     with zipfile.ZipFile(target) as z:
-        if z.namelist() != [f"{ROOT}/{name}" for name in sorted(files)]:
+        if z.namelist() != [f"{root}/{name}" for name in sorted(files)]:
             raise ValueError("Unexpected inventory")
         for name, data in files.items():
-            if z.read(f"{ROOT}/{name}") != data:
+            if z.read(f"{root}/{name}") != data:
                 raise ValueError(f"Changed bytes: {name}")
     packed = target.read_bytes()
     if len(packed) >= LIMIT:
@@ -82,7 +103,7 @@ def build(wheel, output):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
+    if len(sys.argv) < 3 or sys.argv[3:] not in ([], ["--save-report"]):
         raise SystemExit(__doc__)
     os.umask(0o077)
-    build(*map(Path, sys.argv[1:]))
+    build(Path(sys.argv[1]), Path(sys.argv[2]), save_report=len(sys.argv) == 4)

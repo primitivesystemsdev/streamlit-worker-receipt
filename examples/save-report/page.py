@@ -30,8 +30,8 @@ def status():
     worker_receipt(saved["state"], key="my-status")
     if saved["state"] == "pending":
         st.info(
-            "If no worker is running, set `report_dir` to the original folder "
-            "in Bash or Zsh and run this once."
+            "If a worker is waiting or running, let it finish. Otherwise set `report_dir` "
+            "to the original folder in Bash or Zsh and run this once."
         )
         st.code(
             'python3 -EBS "${report_dir:?}/saved_report.py" work-checked '
@@ -55,6 +55,16 @@ def page():
     try:
         if report.read() is None:
             st.json(report.INPUT)
+            with st.expander("Start the worker before clicking Save report"):
+                st.caption(
+                    "In a second Bash or Zsh terminal set `report_dir` to this report's folder. "
+                    "Run once, wait for the prompt, then click Save report within 60 seconds."
+                )
+                st.code(
+                    'python3 -EBS "${report_dir:?}/saved_report.py" wait-checked '
+                    + report.report_check(),
+                    language="bash",
+                )
             # Ignore an old click if the intended calculation or input changed.
             key = f"save-{report.jobs.revision}-{report.input_digest()}"
             if not st.button("Save report", key=key):
