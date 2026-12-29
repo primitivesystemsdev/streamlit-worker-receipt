@@ -10,6 +10,10 @@ return and stops on a final state. The worker can finish with Streamlit closed.
 Have a Python function that takes 90 seconds? [Save a report from a button](examples/save-report/)
 and reopen the answer after a rerun. The function runs in a separate process.
 
+[Download the complete example](https://github.com/primitivesystemsdev/streamlit-worker-receipt/releases/download/streamlit-save-report-v1/streamlit-save-report.zip)
+and [check the ZIP](https://github.com/primitivesystemsdev/streamlit-worker-receipt/releases/tag/streamlit-save-report-v1).
+The local worker waits for your click. Reopen the tab to download the finished report.
+
 Already saved an invoice or sales report from the button?
 [Check the original answer](examples/save-report/README.md#check-an-existing-report)
 before starting another worker.
