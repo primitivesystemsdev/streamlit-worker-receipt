@@ -23,8 +23,8 @@ KIT = {
 }
 SAVE_REPORT = {
     "START.md": "94a80daab9c60ca004ba32afce928d60aae7c59ddb82ce9e009b9db4de761cd5",
-    "check_save.py": "801a087ee0a5b02177429b272d964f654f24bd43be869eb53603d3207cc2bd7d",
-    "page.py": "6f9afc564c46fe36b1e027d2eaaf2a973112e35f4348f258251cf762ed9767a8",
+    "check_save.py": "ae0b6580d299075b367e45c249fba2fb1b192e49d6ca90a2d8fd00812def3c0a",
+    "page.py": "428fd6159aa727c5ca2a3c939f90c2558bbf4fa75561b49901ea4e955d19d31d",
     "saved_report.py": "1cac8fd10a1239713eab807430b84d7b3dcd76e222e561e7af6528cab7eb8477",
 }
 WHEEL = "b98ca667c48d3000dc0000b0ea98b3fd9a1c6f4d82e5fd43765f811a21327ea4"

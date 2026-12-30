@@ -117,6 +117,15 @@ def exercise(folder, expected):
         patch.object(report, "jobs", jobs),
         patch.object(jobs, "submit", side_effect=lost_reply) as save,
     ):
+        # The CSV fits in 64 KiB until JSON escapes the accents and newlines.
+        with patch.object(report, "INPUT", {"csv": "café,1\n" * 5500}):
+            oversized = session(embedded=True)
+            assert not oversized.exception and len(oversized.error) == 1
+            assert "64 KiB" in oversized.error[0].value
+            assert not oversized.button and not oversized.code and not oversized.json
+            save.assert_not_called()
+            assert report.read() is None
+
         standalone = session()
         before_click = standalone.code[0].value
         app = session(embedded=True)

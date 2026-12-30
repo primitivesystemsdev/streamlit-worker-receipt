@@ -54,6 +54,16 @@ def render_report():
     """Show one private report in the calling app. Only the button submits."""
     try:
         if report.read() is None:
+            # No saved request here. Check the same encoding the worker uses
+            # before showing the input or offering a pickup command.
+            try:
+                digest = report.input_digest()
+            except (TypeError, ValueError, RecursionError):
+                st.error(
+                    "Use a nonempty JSON object up to 64 KiB after encoding. "
+                    "Nothing was saved. Try fewer rows in this new report."
+                )
+                return
             st.json(report.INPUT)
             with st.expander("Start the worker before clicking Save report"):
                 st.caption(
@@ -66,7 +76,7 @@ def render_report():
                     language="bash",
                 )
             # Ignore an old click if the intended calculation or input changed.
-            key = f"save-{report.jobs.revision}-{report.input_digest()}"
+            key = f"save-{report.jobs.revision}-{digest}"
             if not st.button("Save report", key=key):
                 return
             report.jobs.submit(report.OWNER, report.REPORT, report.INPUT)
