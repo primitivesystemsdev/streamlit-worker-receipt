@@ -97,8 +97,15 @@ initializing**, put your reviewed, pure `calculate(payload)` in
 `report_jobs/calculation.py` and set `INPUT` in [saved_report.py](saved_report.py).
 Keep the logic in `calculation.py` and use only the standard library. The worker
 checks its source and the saved input before running. Both input and answer
-must be nonempty JSON objects up to 64 KiB. Both go to the browser. No secrets
-or side effects. An interrupted calculation can run again.
+must each be a nonempty JSON object up to 64 KiB **after encoding**. Both
+go to the browser. No secrets or side effects. An interrupted calculation
+can run again.
+
+For example, `"café,1\n" * 5500` is 44,000 bytes as UTF-8. Wrapping it in
+`{"csv": ...}` takes 71,510 bytes with this worker’s JSON encoder because
+it escapes the accents and line breaks. If the page shows the 64 KiB error
+before **Save report**, try fewer rows. If you already clicked Save and
+lost the reply, reopen the same report with the original input first.
 
 To test your calculation without a browser, use synthetic input and save the
 expected answer as `expected.json` beside `saved_report.py`. For a sales total,
