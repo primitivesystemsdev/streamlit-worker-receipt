@@ -80,9 +80,16 @@ def match(path):
     return {"minimumInvoices": count, "matchedInvoiceIds": ids}
 
 
-def session():
+def session(*, embedded=False):
     from streamlit.testing.v1 import AppTest
 
+    if embedded:
+        return AppTest.from_string(
+            'import streamlit as st\n'
+            'from page import render_report\n'
+            'st.title("Accounts")\n'
+            'render_report()\n'
+        ).run(timeout=10)
     return AppTest.from_file(str(Path(__file__).with_name("page.py"))).run(timeout=10)
 
 
@@ -110,8 +117,16 @@ def exercise(folder, expected):
         patch.object(report, "jobs", jobs),
         patch.object(jobs, "submit", side_effect=lost_reply) as save,
     ):
-        app = session()
-        before_click = app.code[0].value
+        standalone = session()
+        before_click = standalone.code[0].value
+        app = session(embedded=True)
+        assert not app.exception and not app.error and len(app.button) == 1
+        assert [title.value for title in app.title] == ["Accounts"]
+        app.run(timeout=10)
+        assert not app.exception and not app.error and len(app.button) == 1
+        assert app.code[0].value == before_click
+        save.assert_not_called()
+        assert report.read() is None
         app.button[0].click().run(timeout=10)
         assert app.error and not app.exception and not app.get("bidi_component")
         assert not app.download_button
@@ -148,6 +163,7 @@ def exercise(folder, expected):
         with patch.object(st, "download_button", wraps=st.download_button) as download:
             reopened = session()
         check(reopened, "Complete")
+        check(session(embedded=True), "Complete")
         assert not reopened.code
         shown = json.loads(reopened.json[0].value)
         assert encode(shown) == expected, "Unexpected saved answer."
