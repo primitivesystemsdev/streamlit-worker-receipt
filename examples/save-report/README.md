@@ -120,6 +120,30 @@ Initialize the new report once.
 python3 -EBS "${report_dir:?}/saved_report.py" init
 ```
 
+### Put the button in your app
+
+For a new, private, single-user app, [make a fresh copy](#make-a-fresh-copy)
+and initialize it once as above. Use the current source for this step.
+The original `streamlit-save-report-v1` ZIP only has the standalone page.
+
+Save this as `app.py` beside `page.py`, or add the import and call to a
+local app in that folder. Call `render_report()` once per run, outside
+forms and other fragments. Keep the app safe to rerun after a save.
+
+```python
+import streamlit as st
+from page import render_report
+
+st.title("Accounts")
+render_report()
+```
+
+In [the launch command](#open-the-report), replace `page.py` with `app.py`.
+Expect one **Save report** button under **Accounts**. A rerun before the
+click leaves the report unsaved. The button saves one fixed input. Run the
+worker separately as below. Reopening either app in this folder checks the
+same request. Keep the original folder for [recovery](#check-an-existing-report).
+
 ### Open the report
 
 Open or reopen that report with

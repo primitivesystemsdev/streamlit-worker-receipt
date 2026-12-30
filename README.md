@@ -9,6 +9,7 @@ return and stops on a final state. The worker can finish with Streamlit closed.
 
 Have a Python function that takes 90 seconds? [Save a report from a button](examples/save-report/)
 and reopen the answer after a rerun. The function runs in a separate process.
+You can also [put the button in your own local app](examples/save-report/README.md#put-the-button-in-your-app).
 
 [Download the complete example](https://github.com/primitivesystemsdev/streamlit-worker-receipt/releases/download/streamlit-save-report-v1/streamlit-save-report.zip)
 and [check the ZIP](https://github.com/primitivesystemsdev/streamlit-worker-receipt/releases/tag/streamlit-save-report-v1).

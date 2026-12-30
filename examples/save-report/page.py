@@ -50,8 +50,8 @@ def status():
         )
 
 
-def page():
-    st.title("My saved report")
+def render_report():
+    """Show one private report in the calling app. Only the button submits."""
     try:
         if report.read() is None:
             st.json(report.INPUT)
@@ -77,4 +77,10 @@ def page():
     status()
 
 
-page()
+def page():
+    st.title("My saved report")
+    render_report()
+
+
+if __name__ == "__main__":
+    page()
