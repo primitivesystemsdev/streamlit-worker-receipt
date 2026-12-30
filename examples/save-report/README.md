@@ -12,7 +12,7 @@ and write.
 **Already clicked Save?** [Return to the original report](#check-an-existing-report).
 Keep its app, worker and database together.
 
-**Want the sample app?** [Download and check the complete example](https://github.com/primitivesystemsdev/streamlit-worker-receipt/releases/tag/streamlit-save-report-v2).
+**Want the sample app?** [Download and check the complete example](https://github.com/primitivesystemsdev/streamlit-worker-receipt/releases/tag/streamlit-save-report-v3).
 Follow `START.md` in the ZIP. It includes both pages and the worker.
 Skip the source setup below.
 
@@ -117,7 +117,23 @@ def calculate(payload):
     return {"sales": sum(payload["rows"])}
 ```
 
-Run the check before initializing the report.
+For a CSV close to the limit, start in a separate fresh copy. Set
+`INPUT = {"csv": "café,1\n" * 5000}` in `saved_report.py` and put
+`{"sales": 5000}` in `expected.json`. This sample has two columns,
+no header and a whole number in the second column. Use this calculation
+in `report_jobs/calculation.py`.
+
+```python
+import csv
+import io
+
+
+def calculate(payload):
+    rows = csv.reader(io.StringIO(payload["csv"]), strict=True)
+    return {"sales": sum(int(row[1]) for row in rows)}
+```
+
+For either example, run the check before initializing the report.
 
 ```sh
 cd "${report_dir:?}" && python3 -EB check_save.py --expect expected.json

@@ -15,10 +15,10 @@ Already saved an invoice or sales report from the button?
 [Check the original answer](examples/save-report/README.md#check-an-existing-report)
 before starting another worker.
 
-**Trying it for the first time?** [Download the example](https://github.com/primitivesystemsdev/streamlit-worker-receipt/releases/download/streamlit-save-report-v2/streamlit-save-report-v2.zip)
-and [check the ZIP](https://github.com/primitivesystemsdev/streamlit-worker-receipt/releases/tag/streamlit-save-report-v2).
+**Trying it for the first time?** [Download the example](https://github.com/primitivesystemsdev/streamlit-worker-receipt/releases/download/streamlit-save-report-v3/streamlit-save-report-v3.zip)
+and [check the ZIP](https://github.com/primitivesystemsdev/streamlit-worker-receipt/releases/tag/streamlit-save-report-v3).
 Open `START.md`. Choose the Accounts app or the standalone page. Both use
-the same local worker and saved answer.
+the same local worker and saved answer. To [try a CSV](examples/save-report/README.md#try-your-own-function), use a fresh copy before initializing. Reopen any existing report from its original folder.
 
 Working from the terminal? [Match one sample payment against up to 16 invoices](examples/save-report/README.md#which-invoices-match) with Python and SQLite. This uses a temporary database and stops if two different sets tie for the fewest invoices.
 
