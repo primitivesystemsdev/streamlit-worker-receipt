@@ -9,6 +9,13 @@ access to the page can submit or see the report. Don't deploy it or share the
 folder. A shared app needs [authorization on every read](../../README.md#use-it-in-your-app)
 and write.
 
+**Already clicked Save?** [Return to the original report](#check-an-existing-report).
+Keep its app, worker and database together.
+
+**Want the sample app?** [Download and check the complete example](https://github.com/primitivesystemsdev/streamlit-worker-receipt/releases/tag/streamlit-save-report-v2).
+Follow `START.md` in the ZIP. It includes both pages and the worker.
+Skip the source setup below.
+
 ## Make a fresh copy
 
 Use Python 3.11+ with SQLite. You can [match invoices](#which-invoices-match)

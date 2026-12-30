@@ -11,13 +11,14 @@ Have a Python function that takes 90 seconds? [Save a report from a button](exam
 and reopen the answer after a rerun. The function runs in a separate process.
 You can also [put the button in your own local app](examples/save-report/README.md#put-the-button-in-your-app).
 
-[Download the complete example](https://github.com/primitivesystemsdev/streamlit-worker-receipt/releases/download/streamlit-save-report-v1/streamlit-save-report.zip)
-and [check the ZIP](https://github.com/primitivesystemsdev/streamlit-worker-receipt/releases/tag/streamlit-save-report-v1).
-The local worker waits for your click. Reopen the tab to download the finished report.
-
 Already saved an invoice or sales report from the button?
 [Check the original answer](examples/save-report/README.md#check-an-existing-report)
 before starting another worker.
+
+**Trying it for the first time?** [Download the example](https://github.com/primitivesystemsdev/streamlit-worker-receipt/releases/download/streamlit-save-report-v2/streamlit-save-report-v2.zip)
+and [check the ZIP](https://github.com/primitivesystemsdev/streamlit-worker-receipt/releases/tag/streamlit-save-report-v2).
+Open `START.md`. Choose the Accounts app or the standalone page. Both use
+the same local worker and saved answer.
 
 Working from the terminal? [Match one sample payment against up to 16 invoices](examples/save-report/README.md#which-invoices-match) with Python and SQLite. This uses a temporary database and stops if two different sets tie for the fewest invoices.
 
