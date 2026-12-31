@@ -3,7 +3,10 @@
 import argparse
 import json
 import re
+import shutil
 import sqlite3
+import subprocess
+import sys
 from itertools import combinations
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -106,7 +109,16 @@ def exercise(folder, expected):
     import saved_report as report
 
     st.config.set_option("browser.gatherUsageStats", False)
-    jobs = Jobs(folder / "test.sqlite")
+    # Rehearse the button's exact command without the app's site-packages.
+    # Give the worker only its source and a fresh queue beside it.
+    source = Path(__file__).resolve().parent
+    worker = folder / "worker"
+    worker.mkdir()
+    (worker / "report_jobs").mkdir()
+    shutil.copyfile(source / "saved_report.py", worker / "saved_report.py")
+    for name in ("__init__.py", "jobs.py", "calculation.py"):
+        shutil.copyfile(source / "report_jobs" / name, worker / "report_jobs" / name)
+    jobs = Jobs(worker / "report.sqlite")
     jobs.init()
 
     def lost_reply(*args):
@@ -167,7 +179,17 @@ def exercise(folder, expected):
                     raise AssertionError("Accepted the other report.")
         assert other_jobs.path.read_bytes() == other_before
 
-        report.work(check_value)
+        pickup = subprocess.run(
+            [sys.executable, "-EBS", "saved_report.py", "work-checked", check_value],
+            cwd=worker, stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        )
+        if pickup.returncode:
+            raise SystemExit(
+                "The separate worker failed on the temporary report. Check the calculation "
+                "and input. Use only the standard library in calculation.py. "
+                "The worker runs with -S, without installed packages."
+            )
         before = jobs.path.read_bytes()
         with patch.object(st, "download_button", wraps=st.download_button) as download:
             reopened = session()

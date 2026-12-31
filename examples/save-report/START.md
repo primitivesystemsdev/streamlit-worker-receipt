@@ -21,8 +21,9 @@ python3 -m venv .venv &&
 
 Run `python3 -EB check_save.py` before editing. It checks that the command
 shown before the click uses `wait-checked`, then simulates losing the save
-reply and recovering the same download. It uses a temporary database.
-Expect **One save, lost reply, recovered pending and complete.**
+reply and recovering the same download. It uses a temporary database
+and runs the worker in a separate Python process without installed packages.
+Expect **One save, lost reply, recovered pending and complete. Changed input blocked.**
 
 ## Start one worker
 

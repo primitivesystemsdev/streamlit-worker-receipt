@@ -92,7 +92,7 @@ This checks arithmetic only. It cannot tell which invoices someone paid.
 
 ## Try your own function
 
-**Using the v3 ZIP?** If you already initialized a report, [reopen it](#check-an-existing-report).
+**Using the complete ZIP?** If you already initialized a report, [reopen it](#check-an-existing-report).
 Use a fresh copy for a different calculation. Run the first setup block in
 `START.md` once with the original sample. Stop after `check_save.py`, before
 `init`. In the extracted folder, run
@@ -144,7 +144,10 @@ def calculate(payload):
     return {"sales": sum(int(row[1]) for row in rows)}
 ```
 
-For either example, run the check before initializing the report.
+Before initializing either example, run the check with the same Python
+you'll use for the worker. For a fresh v3 ZIP, replace just [check_save.py](check_save.py)
+with this source version first. It runs the worker separately with `-EBS`
+so a missing dependency shows up before you click **Save report**.
 
 ```sh
 cd "${report_dir:?}" && python3 -EB check_save.py --expect expected.json

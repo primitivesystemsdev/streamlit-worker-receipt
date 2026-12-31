@@ -22,8 +22,8 @@ KIT = {
     "view.py": "4d7758fccc5da3edd6bce323c8e2550b05fe32e20ab7edb455ffe5ab00693e3e",
 }
 SAVE_REPORT = {
-    "START.md": "94a80daab9c60ca004ba32afce928d60aae7c59ddb82ce9e009b9db4de761cd5",
-    "check_save.py": "ae0b6580d299075b367e45c249fba2fb1b192e49d6ca90a2d8fd00812def3c0a",
+    "START.md": "4c1351b47e298fbe8952b7ae332b643de1eae1d13037de2a9e3c0fb113aacd19",
+    "check_save.py": "672c2fd047aa330bd607655651f8cebfd47a67922231970edb02c709f11dc5f6",
     "page.py": "428fd6159aa727c5ca2a3c939f90c2558bbf4fa75561b49901ea4e955d19d31d",
     "saved_report.py": "1cac8fd10a1239713eab807430b84d7b3dcd76e222e561e7af6528cab7eb8477",
 }
