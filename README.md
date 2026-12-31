@@ -167,6 +167,24 @@ def read_my_report():
     return read_report(database, owner, "march", receipt)
 ```
 
+**Lost the Save reply before you could keep the receipt?** If your app
+saved the original approval first, copy [reopen.py](examples/march/reopen.py)
+beside `view.py` in the extracted March example. Run `python3 -EBS reopen.py`
+there for a temporary test. Expect **Pending, then two invoices**.
+
+In your app, have `lookup(key)` recheck the signed-in shop on every call
+and return its original `(owner, request_id, revision, payload)` or `None`.
+Use the frozen calculation revision and input, never today's invoices or a
+browser value. Use this fragment instead of `report()` above. If the approval
+or row is missing, check the original records before doing anything else.
+
+```python
+from reopen import from_approval
+from view import march_report
+
+march_report(database, from_approval(lookup))
+```
+
 ### Keep the report visible between pages
 
 If your app already uses [`st.navigation`](https://docs.streamlit.io/develop/api-reference/navigation/st.navigation),
