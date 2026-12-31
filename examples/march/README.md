@@ -5,6 +5,11 @@ Can one Streamlit view switch shops without keeping the first shop’s answer?
 [reader](../../app_report.py) the app uses. The exercise also works without
 Streamlit.
 
+**Saved the request but missed the receipt?** If the app stored the
+approval before submitting, [check the original ID](../../README.md#read-a-report-from-a-fastapi-worker)
+with [reopen.py](reopen.py). This extra file is in the checkout.
+Keep the same queue and approval. Skip the build for a recovery.
+
 ## Build from source
 
 Use Python 3.11+ with SQLite, Bash or Zsh and a clean checkout of this
