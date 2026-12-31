@@ -12,7 +12,7 @@ and write.
 **Already clicked Save?** [Return to the original report](#check-an-existing-report).
 Keep its app, worker and database together.
 
-**Want the sample app?** [Download and check the complete example](https://github.com/primitivesystemsdev/streamlit-worker-receipt/releases/tag/streamlit-save-report-v3).
+**Want the sample app?** [Download and check the complete example](https://github.com/primitivesystemsdev/streamlit-worker-receipt/releases/tag/streamlit-save-report-v4).
 Follow `START.md` in the ZIP. It includes both pages and the worker.
 Skip the source setup below.
 
