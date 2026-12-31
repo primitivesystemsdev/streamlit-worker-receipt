@@ -25,6 +25,26 @@ class ReceiptTest(unittest.TestCase):
         self.assertIn("#run-the-local-example", demo.info[0].value)
         self.assertFalse(demo.get("bidi_component"))
 
+    def test_ready_requires_a_queue(self):
+        stubs = {
+            "forecasts": SimpleNamespace(current=Mock(return_value={"state": "ready"})),
+            "inventory_api": SimpleNamespace(Stopped=type("Stopped", (Exception,), {})),
+        }
+        with TemporaryDirectory() as folder, patch.dict(sys.modules, stubs):
+            script = Path(folder, "stockroom.py")
+            shutil.copy(Path(__file__).with_name("stockroom.py"), script)
+            read = runpy.run_path(str(script))["read_forecast"]
+            database = script.with_name("calculation.sqlite")
+            with closing(sqlite3.connect(database)) as db:
+                db.execute("CREATE TABLE stock (revision)")
+                db.execute("INSERT INTO stock VALUES (?)", ("rev-1",))
+                db.commit()
+                before = database.read_bytes()
+                self.assertIsNone(read("rev-1"))
+                self.assertEqual(database.read_bytes(), before)
+                db.execute("CREATE TABLE demo (key, stock, run, answer)")
+                self.assertEqual(read("rev-1"), {"state": "ready"})
+
     def test_pending_saved_answer_hint(self):
         current = Mock(return_value={"state": "pending"})
         stubs = {
