@@ -340,10 +340,17 @@ reads the receipt without replacing your revision.
 cd "$HOME/weekly-watch" &&
   receipt=$(python3 -EBS -m first_worker receipt) &&
   printf '%s\n' "$receipt" | python3 -ISB -c '
-import json, sys
+import json, sqlite3, sys
+from contextlib import closing
 saved = json.load(sys.stdin)
 if not sys.argv[1] or saved["revision"] != sys.argv[1]:
     raise SystemExit("Stop. Check the original folder and saved revision.")
+if saved["state"] == "ready":
+    try:
+        with closing(sqlite3.connect("file:calculation.sqlite?mode=ro", uri=True)) as db:
+            db.execute("SELECT key, stock, run, answer FROM demo LIMIT 0")
+    except sqlite3.Error:
+        raise SystemExit("Stop. Check the original batch queue before approval.")
 print(saved["state"])' "${revision:-}"
 ```
 
@@ -353,7 +360,10 @@ review the input and code before deciding whether to [approve](#approve-a-new-re
 
 **Lost the output of prepare?** If you haven’t tried to approve yet,
 verify the original folder and input first. Run `python3 -EBS -m first_worker receipt`
-there. Only for `ready`, save the printed revision and check it above.
+there. The v0.2.0 worker can report `ready` if setup stopped after saving
+the revision but before creating the queue. For `ready`, set `revision` to
+the printed value and run the check above before approval. If it fails,
+keep the folder and database together. Don’t repeat setup or approve.
 
 **Still pending after the worker stopped?** Streamlit tells you if the worker
 saved an answer before updating the receipt. The viewer stays read-only.

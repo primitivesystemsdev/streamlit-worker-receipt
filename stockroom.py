@@ -41,6 +41,9 @@ def read_forecast(revision: str) -> dict | None:
             # Stockroom's local batch always uses shop 1.
             db.execute("BEGIN")
             receipt = current(db, 1, revision)
+            if receipt["state"] == "ready":
+                # A stopped prepare can save the revision before creating the queue.
+                db.execute("SELECT key, stock, run, answer FROM demo LIMIT 0")
             # The worker can stop between saving its answer and updating the receipt.
             # Check for that answer in the same snapshot without reading its contents.
             saved = receipt["state"] == "pending" and db.execute(
