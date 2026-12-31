@@ -92,6 +92,17 @@ This checks arithmetic only. It cannot tell which invoices someone paid.
 
 ## Try your own function
 
+**Using the v3 ZIP?** If you already initialized a report, [reopen it](#check-an-existing-report).
+Use a fresh copy for a different calculation. Run the first setup block in
+`START.md` once with the original sample. Stop after `check_save.py`, before
+`init`. In the extracted folder, run
+
+```sh
+. .venv/bin/activate && report_dir="$(pwd -P)"
+```
+
+Keep this terminal for the check and launch below so `python3` finds Streamlit.
+
 For the sample, keep the files as they are. For your own report, **before
 initializing**, put your reviewed, pure `calculate(payload)` in
 `report_jobs/calculation.py` and set `INPUT` in [saved_report.py](saved_report.py).
