@@ -229,6 +229,9 @@ After `succeeded`, run the Streamlit command again. Expect
 **Download report** to keep the saved answer as `my-report.json`. This uses the result
 already on screen without rerunning the app or worker.
 
+**Need a future report to finish while your machine is off?**
+[Compare a TypeScript port locally](#compare-a-port-before-paying-for-a-run).
+
 ### Check an existing report
 
 Return to the same private folder and set `report_dir` to its saved path.
@@ -246,3 +249,81 @@ original command again. On any error, stop and check the original page.
 
 For a missing database or changed input or calculation, restore the original
 files. Keep the folder intact. Use a fresh directory for a different report.
+
+## Compare a port before paying for a run
+
+Primitive hosts the TypeScript port. If the calculation needs Python, keep
+your Python worker. Already tried a hosted run? [Read its records](https://github.com/primitivesystemsdev/examples/blob/3fa4a231cd584f6094301d0f1dc57cd74a5f02e3/examples/bring-a-job/TERMINAL.md#read-the-original-records)
+instead of starting again.
+
+For the [5 + 9 sales report](#try-your-own-function), wait for **Complete**.
+`my-report.json` has the answer alone. The [comparison](https://github.com/primitivesystemsdev/examples/blob/3fa4a231cd584f6094301d0f1dc57cd74a5f02e3/examples/fastapi-match/check_port.py)
+also checks the ID, source revision and input. Read the original receipt
+without rerunning Python’s calculation. Use only trusted files and synthetic data.
+
+Use Bash or Zsh on macOS or Linux, Python 3.11+ and Node 24.24+ on 24.x.
+Start at the root of [this examples checkout](https://github.com/primitivesystemsdev/examples/tree/3fa4a231cd584f6094301d0f1dc57cd74a5f02e3) with `report_dir` set
+to the original absolute path. Keep both folders private. Stop on any error.
+
+```sh
+umask 077
+ex="$PWD/examples"
+bring="$ex/bring-a-job"
+cd "${report_dir:?}" &&
+calc="$PWD/report_jobs/calculation.py" &&
+scratch=$(mktemp -d "$HOME/report-port.XXXXXXXX") &&
+python3 -EBS - "$scratch" <<'PY'
+import json, sys
+from pathlib import Path
+import saved_report as report
+
+saved = report.read()
+if not saved or saved["state"] != "succeeded":
+    raise SystemExit("Check the original report first.")
+app = Path(sys.argv[1]) / "app"
+app.mkdir()
+(app / "receipt.json").write_text(json.dumps(saved))
+(app / "sample.json").write_text(report.encode(report.INPUT))
+print(app)
+PY
+```
+
+Save the port as `total.mts` in the printed folder. For 5 + 9, the file is
+
+```ts
+export function total({ rows }: { rows: number[] }) {
+  return { sales: rows.reduce((sum, n) => sum + n, 0) }
+}
+```
+
+For your own report, use a reviewed, standalone port with integer totals.
+Check the [input limits](https://github.com/primitivesystemsdev/examples/blob/3fa4a231cd584f6094301d0f1dc57cd74a5f02e3/examples/bring-a-job/README.md#input-and-result-limits) first.
+The long CSV string above won't fit. Stay in the same shell. These commands
+create one local request and run the port twice, allowing 120 seconds each
+time for a 90-second report. They send nothing.
+
+```sh
+cd "${scratch:?}/app" &&
+stage="$scratch/review" &&
+node "$ex/first-worker.mjs" --init --from './total.mts#total' &&
+node first-job/worker.mjs request report-1 < sample.json &&
+node first-job/worker.mjs work-checked report-1 --timeout-ms 120000 < sample.json &&
+node "$bring/stage.mjs" report-1 measure "$stage" --timeout-seconds 120 < sample.json &&
+node "$bring/replay.mjs" "$stage" --timeout-seconds 120 < sample.json &&
+(
+  set -o pipefail
+  node first-job/worker.mjs result-checked report-1 < sample.json |
+    python3 -ISB "$ex/fastapi-match/check_port.py" my-report "$calc" receipt.json sample.json "$stage"
+)
+```
+
+For 5 + 9, expect `matchesSavedResult` and `matchesPythonResult` both true
+for 14. Stop on any difference or `hostedTrialIssue`.
+After interruption, check `node first-job/worker.mjs confirm report-1 < sample.json`
+in that app before doing more. Keep small sums local.
+
+For a longer job, keep this stage and [review the estimate](https://github.com/primitivesystemsdev/examples/blob/3fa4a231cd584f6094301d0f1dc57cd74a5f02e3/examples/bring-a-job/TERMINAL.md#start-with-the-local-match).
+Check the project, price and reservation for one 120-second attempt.
+Approve uploading code separately from sending the input and spending
+credit. Project readers can see run details. A different answer can still
+cost credit.
