@@ -11,9 +11,10 @@ Have a Python function that takes 90 seconds? [Save a report from a button](exam
 and reopen the answer after a rerun. The function runs in a separate process.
 You can also [put the button in your own local app](examples/save-report/README.md#put-the-button-in-your-app).
 
-Already saved an invoice or sales report from the button?
-[Check the original answer](examples/save-report/README.md#check-an-existing-report)
-before starting another worker.
+**Closed the tab after Save report?** In the original terminal command,
+replace only `wait-checked` or `work-checked` with `status-checked`.
+Keep the folder and final code unchanged. [Read the saved answer](examples/save-report/README.md#check-an-existing-report)
+without starting Streamlit or another worker.
 
 **Trying it for the first time?** [Download the example](https://github.com/primitivesystemsdev/streamlit-worker-receipt/releases/download/streamlit-save-report-v4/streamlit-save-report-v4.zip)
 and [check the ZIP](https://github.com/primitivesystemsdev/streamlit-worker-receipt/releases/tag/streamlit-save-report-v4).
