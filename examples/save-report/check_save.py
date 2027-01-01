@@ -151,7 +151,21 @@ def exercise(folder, expected):
         app.button[0].click().run(timeout=10)
         assert app.error and not app.exception and not app.get("bidi_component")
         assert not app.download_button
+        # The tab closed before Pending appeared. Only the pre-click command survived.
+        prefix, token = before_click.rsplit(" ", 1)
+        assert prefix == 'python3 -EBS "${report_dir:?}/saved_report.py" wait-checked'
+
+        def terminal_status():
+            reply = subprocess.run(
+                [sys.executable, "-EBS", "saved_report.py", "status-checked", token],
+                cwd=worker, stdin=subprocess.DEVNULL, capture_output=True, timeout=10,
+            )
+            assert reply.returncode == 0, "Could not check the saved report from the terminal."
+            return json.loads(reply.stdout)
+
         before = jobs.path.read_bytes()
+        assert terminal_status() == {"state": "pending"}
+        assert jobs.path.read_bytes() == before
         check(app.run(timeout=10), "Pending")
         reopened = session()
         check(reopened, "Pending")
@@ -198,7 +212,7 @@ def exercise(folder, expected):
         assert not reopened.code
         shown = json.loads(reopened.json[0].value)
         assert encode(shown) == expected, "Unexpected saved answer."
-        assert report.status(check_value) == {"state": "succeeded", "result": shown}
+        assert terminal_status() == report.status(check_value) == {"state": "succeeded", "result": shown}
         download.assert_called_once_with(
             "Download report", expected.encode("utf-8"), file_name="my-report.json",
             mime="application/json", on_click="ignore",

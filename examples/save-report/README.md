@@ -206,15 +206,13 @@ within 60 seconds. You can close Streamlit after the save. Leave that terminal
 open until it prints `succeeded` and exits. Reopen the page to download the answer.
 
 Use one worker at a time. The 60-second window applies only to pickup.
-The calculation can take longer. If the wait expires or you lose a reply, reload
-the original page first. If it still shows **Pending**, wait until the worker
-has stopped before using the command shown there. An interrupted task can run again.
+The calculation can take longer. If the wait expires or the tab closes,
+[check the original save](#check-an-existing-report) before starting another worker.
 
 **Prefer to start the worker later?** Check the input, click **Save report**
 and look for **Pending**. If the reply gets lost, reload the page in the original
 folder first. A pending report might already be running. Once you know no
-worker is running, copy the
-`work-checked` command from **Pending** before stopping Streamlit with Ctrl+C.
+worker is running, copy the `work-checked` command from **Pending** before stopping Streamlit with Ctrl+C.
 Set `report_dir` to the exact path you saved, then run the copied command once.
 It checks the folder, calculation and input against the open page before
 doing work. If you see **Different report**, stop and reopen the original
@@ -238,17 +236,21 @@ already on screen without rerunning the app or worker.
 ### Check an existing report
 
 Return to the same private folder and set `report_dir` to its saved path.
-Skip setup, initialization and **Save report**. If you didn't keep the
-command from **Pending**, [open the original page](#open-the-report).
-Do the same for older copies that lack `status-checked`.
+Skip setup, initialization and **Save report**.
 
-**Lost the worker reply?** In the command you copied, replace only
-`work-checked` with `status-checked`. Keep the final code unchanged.
-This checks the original request without running the calculation or
-starting Streamlit. For the sample, expect
-`{"state": "succeeded", "result": {"minimumInvoices": 2}}`.
-For `pending`, check that the previous worker has stopped before using the
-original command again. On any error, stop and check the original page.
+**Never saw Pending?** Use the `wait-checked` command you copied before
+clicking Save. Replace only `wait-checked` with `status-checked`. If you
+copied `work-checked` instead, replace that word. Keep the final code
+unchanged. The check works with Streamlit closed and runs no calculation.
+
+For the sample, expect `{"state": "succeeded", "result": {"minimumInvoices": 2}}`.
+If it says `pending`, let any waiting or running worker finish. If you know
+no worker is running and the report is still pending, use `work-checked`
+with the same code. An interrupted calculation can run again. Skip
+`wait-checked` here. It picks up new saves and refuses an existing one.
+
+On an error, a missing command or an older copy without `status-checked`,
+[open the original page](#open-the-report) and check the saved state.
 
 For a missing database or changed input or calculation, restore the original
 files. Keep the folder intact. Use a fresh directory for a different report.
