@@ -1,4 +1,4 @@
-"""Make one new private Streamlit report from the published v4 ZIP and a local CSV."""
+"""Make one new private Streamlit report from a published v4 or v5 ZIP and a local CSV."""
 
 import csv
 import hashlib
@@ -12,6 +12,7 @@ from pathlib import Path
 from zipfile import ZipFile
 
 V4 = "df7163dd448ba5faaa8e41ba13445af0fe182172da4ee8a017164b6da40bfa58"
+V5 = "6420bf27a8c3479e23891824fa4bbf8d6e798be1f88cf541ca718bb17414100d"
 SAMPLE = b'INPUT = {"payment": 125, "invoices": [50, 75]}'
 CALCULATION = b'''def calculate(payload):
     return {"sales": sum(payload["rows"])}
@@ -50,18 +51,20 @@ def sales(path):
 
 def prepare(archive, source, target):
     data = read_file(archive, 65536)
-    if hashlib.sha256(data).hexdigest() != V4:
-        raise SystemExit("Check the original streamlit-save-report-v4.zip download.")
+    version = {V4: "v4", V5: "v5"}.get(hashlib.sha256(data).hexdigest())
+    if version is None:
+        raise SystemExit("Check the original v4 or v5 ZIP download.")
+    root = f"streamlit-save-report-{version}/"
     payload = sales(source)
     with ZipFile(io.BytesIO(data)) as kit:
-        files = {name: kit.read("streamlit-save-report-v4/" + name) for name in (
+        files = {name: kit.read(root + name) for name in (
             "LICENSE", "requirements.txt", "worker_receipt.py", "app.py", "page.py",
             "check_save.py", "report_jobs/LICENSE", "report_jobs/__init__.py",
             "report_jobs/jobs.py",
         )}
-        template = kit.read("streamlit-save-report-v4/saved_report.py")
+        template = kit.read(root + "saved_report.py")
     if template.count(SAMPLE) != 1:
-        raise SystemExit("Check the v4 input template.")
+        raise SystemExit("Check the input template.")
     files["report_jobs/calculation.py"] = CALCULATION
     # Only a fixed key and integers reach the source. Never include CSV text or a path.
     line = b"INPUT = json.loads(" + repr(payload).encode("ascii") + b")"
@@ -75,7 +78,7 @@ def prepare(archive, source, target):
 
 if __name__ == "__main__":
     if len(sys.argv) != 4:
-        raise SystemExit("Run python3 -ISB prepare_sales.py V4_ZIP SALES_CSV NEW_FOLDER")
+        raise SystemExit("Run python3 -ISB prepare_sales.py REPORT_ZIP SALES_CSV NEW_FOLDER")
     os.umask(0o077)
     try:
         prepare(*map(Path, sys.argv[1:]))

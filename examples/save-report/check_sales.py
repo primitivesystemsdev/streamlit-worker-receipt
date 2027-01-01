@@ -1,4 +1,4 @@
-"""Run with Python, Streamlit 1.69.0 and the original local v4 ZIP."""
+"""Run with Python, Streamlit 1.69.0 and an original v4 or v5 ZIP."""
 
 import subprocess
 import sys
@@ -55,7 +55,7 @@ def check(archive, folder):
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:
-        raise SystemExit("Run python3 -ISB check_sales.py V4_ZIP")
+        raise SystemExit("Run python3 -ISB check_sales.py REPORT_ZIP")
     with TemporaryDirectory() as temp:
         check(Path(sys.argv[1]), Path(temp))
     print("Sales CSV checked with the original file removed.")

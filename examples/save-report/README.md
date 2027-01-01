@@ -12,9 +12,9 @@ and write.
 **Already clicked Save?** [Return to the original report](#check-an-existing-report).
 Keep its app, worker and database together.
 
-**Starting with a CSV?** [Save a local sales total](#save-a-sales-csv) with the v4 worker.
+**Starting with a CSV?** [Save a local sales total](#save-a-sales-csv).
 
-**Want the sample app?** [Download and check the complete example](https://github.com/primitivesystemsdev/streamlit-worker-receipt/releases/tag/streamlit-save-report-v4).
+**Want the sample app?** [Download and check the complete example](https://github.com/primitivesystemsdev/streamlit-worker-receipt/releases/tag/streamlit-save-report-v5).
 Follow `START.md` in the ZIP. It includes both pages and the worker.
 Skip the source setup below.
 
@@ -94,7 +94,7 @@ This checks arithmetic only. It cannot tell which invoices someone paid.
 
 ## Save a sales CSV
 
-Have a CSV and no worker yet? Use the complete v4 ZIP to make a new
+Have a CSV and no worker yet? Use the complete v5 ZIP to make a new
 project with the worker included. Try this synthetic `sales.csv` first.
 
 ```csv
@@ -104,12 +104,13 @@ shop,9
 ```
 
 On a private Mac or Linux machine with Python 3.11+ and SQLite, save and
-review [prepare_sales.py](prepare_sales.py). Put it, the [original ZIP](https://github.com/primitivesystemsdev/streamlit-worker-receipt/releases/download/streamlit-save-report-v4/streamlit-save-report-v4.zip)
-and the CSV together. In Bash or Zsh in that directory, use a **new** folder.
+review [prepare_sales.py](prepare_sales.py). Put it, the [original ZIP](https://github.com/primitivesystemsdev/streamlit-worker-receipt/releases/download/streamlit-save-report-v5/streamlit-save-report-v5.zip)
+and the CSV together. If you already have the original v4 ZIP, use its
+filename below instead. In Bash or Zsh, use a **new** folder.
 Stop on any error.
 
 ```sh
-python3 -ISB prepare_sales.py streamlit-save-report-v4.zip sales.csv my-sales &&
+python3 -ISB prepare_sales.py streamlit-save-report-v5.zip sales.csv my-sales &&
   cd my-sales && report_dir="$(pwd -P)" && pwd -P
 ```
 
@@ -319,7 +320,7 @@ with the same code. An interrupted calculation can run again. Skip
 On an error, a missing command or an older copy without `status-checked`,
 [open the original page](#open-the-report) and check the saved state.
 For a [prepared CSV](#save-a-sales-csv), return to the generated folder
-and activate the same environment. For the unmodified v4 ZIP, return to
+and activate the same environment. For a v4 or v5 ZIP, return to
 the original extracted folder and use the launch command in `START.md`.
 It uses the existing `.venv`.
 
@@ -334,7 +335,7 @@ to the final code from the original `wait-checked` or `work-checked`
 command. Set `download` to the full path of the file you want to use,
 for example `download="$HOME/Downloads/my-report (1).json"`.
 
-With the v4 ZIP or this checkout, you can check with Streamlit closed.
+With the v4 or v5 ZIP or this checkout, you can check with Streamlit closed.
 
 ```sh
 python3 -EBS - "${report_code:?}" "${download:?}" <<'PY'

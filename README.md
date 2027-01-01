@@ -14,10 +14,11 @@ You can also [put the button in your own local app](examples/save-report/README.
 **Closed the tab after Save report?** In the original terminal command,
 replace only `wait-checked` or `work-checked` with `status-checked`.
 Keep the folder and final code unchanged. [Read the saved answer](examples/save-report/README.md#check-an-existing-report)
-without starting Streamlit or another worker.
+without starting Streamlit or another worker. Keep existing v4 reports in
+their original folder. No upgrade needed.
 
-**Trying it for the first time?** [Download the example](https://github.com/primitivesystemsdev/streamlit-worker-receipt/releases/download/streamlit-save-report-v4/streamlit-save-report-v4.zip)
-and [check the ZIP](https://github.com/primitivesystemsdev/streamlit-worker-receipt/releases/tag/streamlit-save-report-v4).
+**Trying it for the first time?** [Download the example](https://github.com/primitivesystemsdev/streamlit-worker-receipt/releases/download/streamlit-save-report-v5/streamlit-save-report-v5.zip)
+and [check the ZIP](https://github.com/primitivesystemsdev/streamlit-worker-receipt/releases/tag/streamlit-save-report-v5).
 Open `START.md`. Choose the Accounts app or the standalone page. Both use
 the same local worker and saved answer.
 
