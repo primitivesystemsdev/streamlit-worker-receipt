@@ -246,7 +246,8 @@ if __name__ == "__main__":
     expected = '{"minimumInvoices":2}'
     if args.expect is not None:
         try:
-            expected = encode(json.loads(args.expect.read_text(encoding="utf-8")))
+            answer = args.expect.read_text(encoding="utf-8")
+            expected = encode(json.loads(answer, object_pairs_hook=unique_keys))
         except (OSError, ValueError, RecursionError):
             parser.error("Expected a file with a nonempty JSON object up to 64 KiB.")
     with TemporaryDirectory() as temp:
