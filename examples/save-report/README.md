@@ -12,6 +12,8 @@ and write.
 **Already clicked Save?** [Return to the original report](#check-an-existing-report).
 Keep its app, worker and database together.
 
+**Starting with a CSV?** [Save a local sales total](#save-a-sales-csv) with the v4 worker.
+
 **Want the sample app?** [Download and check the complete example](https://github.com/primitivesystemsdev/streamlit-worker-receipt/releases/tag/streamlit-save-report-v4).
 Follow `START.md` in the ZIP. It includes both pages and the worker.
 Skip the source setup below.
@@ -89,6 +91,68 @@ and a null count.
 Try 1–16 distinct IDs (1–32 ASCII letters, digits, underscores or hyphens)
 and whole cents from 1 to 250,000 in a UTF-8 JSON file up to 4 KiB.
 This checks arithmetic only. It cannot tell which invoices someone paid.
+
+## Save a sales CSV
+
+Have a CSV and no worker yet? Use the complete v4 ZIP to make a new
+project with the worker included. Try this synthetic `sales.csv` first.
+
+```csv
+item,total_cents
+"café, east",5
+shop,9
+```
+
+On a private Mac or Linux machine with Python 3.11+ and SQLite, save and
+review [prepare_sales.py](prepare_sales.py). Put it, the [original ZIP](https://github.com/primitivesystemsdev/streamlit-worker-receipt/releases/download/streamlit-save-report-v4/streamlit-save-report-v4.zip)
+and the CSV together. In Bash or Zsh in that directory, use a **new** folder.
+Stop on any error.
+
+```sh
+python3 -ISB prepare_sales.py streamlit-save-report-v4.zip sales.csv my-sales &&
+  cd my-sales && report_dir="$(pwd -P)" && pwd -P
+```
+
+Keep the printed path. The helper checks the ZIP, copies the app and worker
+and puts only the amounts into `saved_report.py`. You can move the CSV now.
+The amounts appear on the page and in the saved database. Keep the folder
+private and use made-up data. One folder holds one report.
+
+If you already have Streamlit 1.69.0 active, skip this install. Otherwise
+run it in the new folder. Installing dependencies uses the network.
+
+```sh
+python3 -m venv .venv && . .venv/bin/activate &&
+  python3 -m pip install -r requirements.txt
+```
+
+For the sample, save `{"sales":14}` as `expected.json` in the new folder.
+Check the answer against that file. Stop if the check fails.
+
+```sh
+python3 -EB check_save.py --expect expected.json
+```
+
+Initialize the new report once.
+
+```sh
+python3 -EBS saved_report.py init
+```
+
+[Open the report](#open-the-report). Check the two amounts, copy the
+`wait-checked` command before clicking **Save report** and keep its final
+code. If you close the tab before running a worker, [check the save](#check-an-existing-report)
+with `status-checked`. For a pending save with no worker running, use
+`work-checked` with that code once. Reopen to download `{"sales":14}`
+in cents. In a new terminal, return to the printed folder, activate the same
+environment and set `report_dir="$(pwd -P)"`. Skip preparation and initialization.
+
+For a different CSV, use a new folder. If you don't know the answer yet,
+skip just the `expected.json` check after trying the sample. Use a UTF-8
+comma-separated file up to 1 MiB with distinct headers, one
+`total_cents` column and at least one row. Every row needs the same number
+of fields and 1–12 ASCII digits in that column. The encoded amounts must fit
+in 64 KiB. The helper runs locally and never uploads the file.
 
 ## Try your own function
 
@@ -250,9 +314,11 @@ with the same code. An interrupted calculation can run again. Skip
 `wait-checked` here. It picks up new saves and refuses an existing one.
 
 On an error, a missing command or an older copy without `status-checked`,
-[open the original page](#open-the-report) and check the saved state. In a
-new terminal with the v4 ZIP, return to the original extracted folder
-and use the launch command in `START.md`. It uses the existing `.venv`.
+[open the original page](#open-the-report) and check the saved state.
+For a [prepared CSV](#save-a-sales-csv), return to the generated folder
+and activate the same environment. For the unmodified v4 ZIP, return to
+the original extracted folder and use the launch command in `START.md`.
+It uses the existing `.venv`.
 
 For a missing database or changed input or calculation, restore the original
 files. Keep the folder intact. Use a fresh directory for a different report.

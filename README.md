@@ -19,7 +19,11 @@ without starting Streamlit or another worker.
 **Trying it for the first time?** [Download the example](https://github.com/primitivesystemsdev/streamlit-worker-receipt/releases/download/streamlit-save-report-v4/streamlit-save-report-v4.zip)
 and [check the ZIP](https://github.com/primitivesystemsdev/streamlit-worker-receipt/releases/tag/streamlit-save-report-v4).
 Open `START.md`. Choose the Accounts app or the standalone page. Both use
-the same local worker and saved answer. To [try a CSV](examples/save-report/README.md#try-your-own-function), use a fresh copy before initializing. Reopen any existing report from its original folder.
+the same local worker and saved answer.
+
+**Starting with a CSV and no worker?** [Total one column and reopen the answer](examples/save-report/README.md#save-a-sales-csv).
+Use the original ZIP and a local file to make a new report. After setup you
+can move the CSV and close the tab. Keep the report folder.
 
 Working from the terminal? [Match one sample payment against up to 16 invoices](examples/save-report/README.md#which-invoices-match) with Python and SQLite. This uses a temporary database and stops if two different sets tie for the fewest invoices.
 
