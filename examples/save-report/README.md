@@ -250,10 +250,47 @@ with the same code. An interrupted calculation can run again. Skip
 `wait-checked` here. It picks up new saves and refuses an existing one.
 
 On an error, a missing command or an older copy without `status-checked`,
-[open the original page](#open-the-report) and check the saved state.
+[open the original page](#open-the-report) and check the saved state. In a
+new terminal with the v4 ZIP, return to the original extracted folder
+and use the launch command in `START.md`. It uses the existing `.venv`.
 
 For a missing database or changed input or calculation, restore the original
 files. Keep the folder intact. Use a fresh directory for a different report.
+
+### Check a downloaded copy
+
+If you have both `my-report.json` and `my-report (1).json`, which one
+matches this report? From the original trusted folder, set `report_code`
+to the final code from the original `wait-checked` or `work-checked`
+command. Set `download` to the full path of the file you want to use,
+for example `download="$HOME/Downloads/my-report (1).json"`.
+
+With the v4 ZIP or this checkout, you can check with Streamlit closed.
+
+```sh
+python3 -EBS - "${report_code:?}" "${download:?}" <<'PY'
+import sys
+from pathlib import Path
+from saved_report import status
+from report_jobs.jobs import encode
+
+saved = status(sys.argv[1])
+if saved["state"] != "succeeded":
+    raise SystemExit("No completed result. Check the original report.")
+expected = encode(saved["result"]).encode("utf-8")
+copy = Path(sys.argv[2])
+if copy.is_symlink() or not copy.is_file():
+    raise SystemExit("Choose a regular file.")
+with copy.open("rb") as f:
+    if f.read(len(expected) + 1) != expected:
+        raise SystemExit("Different download. Keep both files.")
+print("Matches the saved answer byte for byte.")
+PY
+```
+
+Even an extra newline changes the bytes. Two reports can have the same
+answer. A match checks the contents only. On a mismatch, reopen the
+original report and download again without submitting or running it again.
 
 ## Compare a port before paying for a run
 
