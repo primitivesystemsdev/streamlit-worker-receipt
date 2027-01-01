@@ -208,9 +208,12 @@ def calculate(payload):
     return {"sales": sum(int(row[1]) for row in rows)}
 ```
 
+For a fresh v3 or v4 ZIP, review and replace just [check_save.py](check_save.py)
+with this source version before using `--expect`. It rejects repeated fields
+in `expected.json`. Older copies can accept `{"sales":15,"sales":14}` as 14.
+
 Before initializing either example, run the check with the same Python
-you'll use for the worker. For a fresh v3 ZIP, replace just [check_save.py](check_save.py)
-with this source version first. It runs the worker separately with `-EBS`
+you'll use for the worker. It runs the worker separately with `-EBS`
 so a missing dependency shows up before you click **Save report**.
 
 ```sh

@@ -23,7 +23,7 @@ KIT = {
 }
 SAVE_REPORT = {
     "START.md": "4c1351b47e298fbe8952b7ae332b643de1eae1d13037de2a9e3c0fb113aacd19",
-    "check_save.py": "672c2fd047aa330bd607655651f8cebfd47a67922231970edb02c709f11dc5f6",
+    "check_save.py": "d358bd6bbdfd31b755afa002b0d972c2b1104b3029aafd1a134341f6ece1b924",
     "page.py": "428fd6159aa727c5ca2a3c939f90c2558bbf4fa75561b49901ea4e955d19d31d",
     "saved_report.py": "1cac8fd10a1239713eab807430b84d7b3dcd76e222e561e7af6528cab7eb8477",
 }
